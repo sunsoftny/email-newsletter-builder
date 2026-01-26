@@ -33,7 +33,7 @@ export const ColumnDropZone: React.FC<ColumnDropZoneProps> = ({ parentId, column
         <div
             ref={drop as any}
             className={`flex-1 min-h-[50px] p-2 transition-colors flex flex-col gap-2
-                ${isOver ? 'bg-indigo-50 border-2 border-indigo-300 border-dashed ring-2 ring-indigo-200' : 'bg-transparent border border-dashed border-gray-200'}
+                ${isOver ? 'bg-indigo-50 border border-indigo-300 border-dashed ring-1 ring-indigo-200' : 'bg-transparent border border-dashed border-gray-200'}
                 ${elements.length === 0 ? 'items-center justify-center' : ''}
             `}
         >

@@ -5,7 +5,7 @@ import { ToolsPanel } from '@/components/layout/ToolsPanel';
 import { PropertiesPanel } from '@/components/layout/PropertiesPanel';
 import { Canvas } from '@/components/editor/Canvas';
 
-import { mockAiFeatures } from '@/lib/mock-ai';
+import { apiAiFeatures } from '@/lib/api-ai';
 import { SAMPLE_TEMPLATES } from '@/lib/sample-templates';
 
 export default function Home() {
@@ -100,7 +100,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50">
       <Header
-        aiFeatures={mockAiFeatures}
+        aiFeatures={apiAiFeatures}
         onSave={handleSave}
         onLoad={handleLoad}
         onSendTestEmail={handleSendTestEmail}
@@ -109,7 +109,7 @@ export default function Home() {
         <ToolsPanel />
         <Canvas />
         <PropertiesPanel
-          aiFeatures={mockAiFeatures}
+          aiFeatures={apiAiFeatures}
           onUploadImage={handleUpload}
           onFetchImages={handleFetchImages}
         />

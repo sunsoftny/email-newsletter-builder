@@ -70,6 +70,11 @@ export interface ElementStyle {
     height?: string;
     borderRadius?: string;
     border?: string;
+    // Background Image support
+    backgroundImage?: string;
+    backgroundSize?: 'cover' | 'contain' | 'auto';
+    backgroundPosition?: 'center' | 'top' | 'bottom' | 'left' | 'right';
+    backgroundRepeat?: 'no-repeat' | 'repeat';
     // Dynamic properties for columns
     flex?: string;
     // Mobile Overrides

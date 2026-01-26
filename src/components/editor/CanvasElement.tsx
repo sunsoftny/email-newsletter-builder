@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { EditorElement } from '@/lib/types';
 import { useDrag, useDrop } from 'react-dnd';
 import { useDispatch, useSelector } from 'react-redux';
-import { selectElement, moveElement, removeElement, updateElement } from '@/store/editorSlice';
+import { selectElement, moveElement, removeElement, updateElement, addElement } from '@/store/editorSlice';
 import { RootState } from '@/store';
 import { Trash2, Facebook, Twitter, Instagram, Linkedin, Share2 } from 'lucide-react';
 import { ColumnDropZone } from './ColumnDropZone';
@@ -283,6 +283,12 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
         ? { ...element.style, ...element.style.mobile }
         : element.style;
 
+    const handleAddSection = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        // Add a new section after this element
+        dispatch(addElement({ type: 'section', index: index + 1 }));
+    };
+
     return (
         <div
             ref={ref}
@@ -290,21 +296,45 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
             data-handler-id={handlerId}
             className={`
         relative group
-        ${isSelected ? 'ring-2 ring-blue-500 z-10' : 'hover:ring-1 hover:ring-blue-300'}
+        ${isSelected ? 'ring-1 ring-blue-500 z-10' : 'hover:ring-1 hover:ring-blue-300'}
         cursor-pointer
         transition-all
       `}
             style={{
                 opacity: isDragging ? 0.3 : 1,
-                ...finalStyle // Use combined style
+                ...finalStyle
             }}
         >
+            {/* Element Label & Toolbar (Visible on Hover/Select) */}
+            <div className={`absolute -top-7 left-0 flex items-center gap-1 bg-blue-500 text-white text-xs px-2 py-1 rounded-t-md opacity-0 group-hover:opacity-100 transition-opacity ${isSelected ? 'opacity-100' : ''} z-50`}>
+                <span className="font-semibold capitalize">{element.type}</span>
+                {/* Drag Handle Icon - we can use this area as the handle if we implement drag limitations */}
+            </div>
+
+            {/* Actions Toolbar (Delete, Move) */}
             {isSelected && (
-                <div className="absolute -top-3 -right-3 bg-white shadow-md rounded-full p-1 cursor-pointer z-50 group-hover:block"
-                    onClick={handleDelete}>
-                    <Trash2 size={14} className="text-red-500" />
+                <div className="absolute -top-3 -right-3 flex gap-1 z-50">
+                    <div className="bg-white shadow-md rounded-full p-1 cursor-pointer hover:bg-red-50 text-red-500 border border-red-100 transition-colors"
+                        onClick={handleDelete}
+                        title="Delete Element">
+                        <Trash2 size={14} />
+                    </div>
                 </div>
             )}
+
+            {/* Add Section Button (Bottom Edge) */}
+            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                <button
+                    className="bg-blue-500 hover:bg-blue-600 text-white rounded-full p-1 shadow-sm flex items-center justify-center w-6 h-6 transition-transform hover:scale-110"
+                    onClick={handleAddSection}
+                    title="Add Section Below"
+                >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
 
             {renderContent()}
         </div>

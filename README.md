@@ -135,16 +135,20 @@ For integrating with **Django, PHP, or Laravel**, see the [Non-React Integration
 />
 ```
 
-## 🤖 AI Integration
-
-The builder supports 4 key AI modules:
+### 🤖 Native OpenAI Integration
+The builder now comes with a reference implementation for OpenAI (`src/app/api/email-templates/ai/...`).
 
 1.  **AI Text Assistant**: Rewrite, fix grammar, or expand text directly in the Properties Panel.
-2.  **AI Image Generation**: Generate images from prompts within any image input.
-3.  **Magic Layout Generator**: Build entire newsletters from a single text description.
+2.  **AI Image Generation**: Generate images with DALL-E 3 from prompts within any image input.
+3.  **Magic Layout Generator**: Build entire newsletters from a single text description using GPT-4o.
 4.  **Smart Subject Line Optimizer**: Analyze content and suggest optimized subject lines.
 
-To enable these, simply providing the `aiFeatures` prop with your async callbacks. The builder handles all the UI/UX (modals, loading states, error handling).
+To use the "Magic Build" features, simply add your `OPENAI_API_KEY` to `.env`.
+
+### 🎨 Logic & UX Enhancements
+- **CTA over Image**: Support for background images on Sections, allowing text/buttons to be placed on top.
+- **Smart Drag & Drop**: Visual guides, hover labels ("Text", "Button"), and quick "Add Section" buttons between elements.
+- **Media Gallery**: Integrated media picker for background images.
 
 ## 📊 Data Structure
 

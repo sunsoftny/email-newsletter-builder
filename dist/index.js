@@ -34,6 +34,9 @@ var __objRest = (source, exclude) => {
     }
   return target;
 };
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+};
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -56,14 +59,11 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// src/index.ts
-var index_exports = {};
-__export(index_exports, {
-  EmailEditor: () => EmailEditor,
-  SignupFormBuilder: () => SignupFormBuilder,
+// src/store/editorSlice.ts
+var editorSlice_exports = {};
+__export(editorSlice_exports, {
   addElement: () => addElement,
-  cn: () => cn,
-  generateHtml: () => generateHtml,
+  default: () => editorSlice_default,
   loadState: () => loadState,
   moveElement: () => moveElement,
   redo: () => redo,
@@ -72,129 +72,6 @@ __export(index_exports, {
   undo: () => undo,
   updateCanvasSettings: () => updateCanvasSettings,
   updateElement: () => updateElement
-});
-module.exports = __toCommonJS(index_exports);
-
-// src/components/EmailEditor.tsx
-var import_react_redux6 = require("react-redux");
-
-// src/store/index.ts
-var import_toolkit3 = require("@reduxjs/toolkit");
-
-// src/store/editorSlice.ts
-var import_toolkit = require("@reduxjs/toolkit");
-var import_uuid = require("uuid");
-var initialState = {
-  elements: [],
-  selectedElementId: null,
-  canvasSettings: {
-    width: 600,
-    backgroundColor: "#ffffff",
-    fontFamily: "Arial, sans-serif",
-    textColor: "#000000",
-    linkColor: "#007bff",
-    lineHeight: "1.5"
-  },
-  history: {
-    past: [],
-    future: []
-  }
-};
-var editorSlice = (0, import_toolkit.createSlice)({
-  name: "editor",
-  initialState,
-  reducers: {
-    undo: (state) => {
-      if (state.history.past.length > 0) {
-        const previous = state.history.past[state.history.past.length - 1];
-        const newPast = state.history.past.slice(0, -1);
-        state.history.future.unshift({
-          elements: state.elements,
-          selectedElementId: state.selectedElementId,
-          canvasSettings: state.canvasSettings
-        });
-        state.elements = previous.elements;
-        state.selectedElementId = previous.selectedElementId;
-        state.canvasSettings = previous.canvasSettings;
-        state.history.past = newPast;
-      }
-    },
-    redo: (state) => {
-      if (state.history.future.length > 0) {
-        const next = state.history.future[0];
-        const newFuture = state.history.future.slice(1);
-        state.history.past.push({
-          elements: state.elements,
-          selectedElementId: state.selectedElementId,
-          canvasSettings: state.canvasSettings
-        });
-        state.elements = next.elements;
-        state.selectedElementId = next.selectedElementId;
-        state.canvasSettings = next.canvasSettings;
-        state.history.future = newFuture;
-      }
-    },
-    addElement: (state, action) => {
-      saveHistory(state);
-      const newElement = {
-        id: (0, import_uuid.v4)(),
-        type: action.payload.type,
-        content: getDefaultContent(action.payload.type),
-        style: getDefaultStyle(action.payload.type)
-      };
-      const { parentId, columnId, index } = action.payload;
-      if (parentId && columnId) {
-        const parent = state.elements.find((el) => el.id === parentId);
-        if (parent && (parent.type === "columns" || parent.type === "columns-3" || parent.type === "section") && parent.content.columns) {
-          const column = parent.content.columns.find((col) => col.id === columnId);
-          if (column) {
-            column.elements.push(newElement);
-          }
-        }
-      } else {
-        if (index !== void 0 && index >= 0) {
-          state.elements.splice(index, 0, newElement);
-        } else {
-          state.elements.push(newElement);
-        }
-      }
-      state.selectedElementId = newElement.id;
-    },
-    loadState: (state, action) => {
-      state.elements = action.payload.elements;
-      state.canvasSettings = action.payload.canvasSettings;
-      state.history = { past: [], future: [] };
-      state.selectedElementId = null;
-    },
-    updateElement: (state, action) => {
-      saveHistory(state);
-      const index = state.elements.findIndex((el) => el.id === action.payload.id);
-      if (index !== -1) {
-        state.elements[index] = __spreadValues(__spreadValues({}, state.elements[index]), action.payload.changes);
-      }
-    },
-    removeElement: (state, action) => {
-      saveHistory(state);
-      state.elements = state.elements.filter((el) => el.id !== action.payload);
-      if (state.selectedElementId === action.payload) {
-        state.selectedElementId = null;
-      }
-    },
-    selectElement: (state, action) => {
-      state.selectedElementId = action.payload;
-    },
-    moveElement: (state, action) => {
-      saveHistory(state);
-      const { dragIndex, hoverIndex } = action.payload;
-      const dragElement = state.elements[dragIndex];
-      state.elements.splice(dragIndex, 1);
-      state.elements.splice(hoverIndex, 0, dragElement);
-    },
-    updateCanvasSettings: (state, action) => {
-      saveHistory(state);
-      state.canvasSettings = __spreadValues(__spreadValues({}, state.canvasSettings), action.payload);
-    }
-  }
 });
 function saveHistory(state) {
   state.history.past.push({
@@ -295,8 +172,156 @@ function getDefaultStyle(type) {
       return base;
   }
 }
-var { addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, undo, redo, loadState } = editorSlice.actions;
-var editorSlice_default = editorSlice.reducer;
+var import_toolkit, import_uuid, initialState, editorSlice, addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, undo, redo, loadState, editorSlice_default;
+var init_editorSlice = __esm({
+  "src/store/editorSlice.ts"() {
+    "use strict";
+    import_toolkit = require("@reduxjs/toolkit");
+    import_uuid = require("uuid");
+    initialState = {
+      elements: [],
+      selectedElementId: null,
+      canvasSettings: {
+        width: 600,
+        backgroundColor: "#ffffff",
+        fontFamily: "Arial, sans-serif",
+        textColor: "#000000",
+        linkColor: "#007bff",
+        lineHeight: "1.5"
+      },
+      history: {
+        past: [],
+        future: []
+      }
+    };
+    editorSlice = (0, import_toolkit.createSlice)({
+      name: "editor",
+      initialState,
+      reducers: {
+        undo: (state) => {
+          if (state.history.past.length > 0) {
+            const previous = state.history.past[state.history.past.length - 1];
+            const newPast = state.history.past.slice(0, -1);
+            state.history.future.unshift({
+              elements: state.elements,
+              selectedElementId: state.selectedElementId,
+              canvasSettings: state.canvasSettings
+            });
+            state.elements = previous.elements;
+            state.selectedElementId = previous.selectedElementId;
+            state.canvasSettings = previous.canvasSettings;
+            state.history.past = newPast;
+          }
+        },
+        redo: (state) => {
+          if (state.history.future.length > 0) {
+            const next = state.history.future[0];
+            const newFuture = state.history.future.slice(1);
+            state.history.past.push({
+              elements: state.elements,
+              selectedElementId: state.selectedElementId,
+              canvasSettings: state.canvasSettings
+            });
+            state.elements = next.elements;
+            state.selectedElementId = next.selectedElementId;
+            state.canvasSettings = next.canvasSettings;
+            state.history.future = newFuture;
+          }
+        },
+        addElement: (state, action) => {
+          saveHistory(state);
+          const newElement = {
+            id: (0, import_uuid.v4)(),
+            type: action.payload.type,
+            content: getDefaultContent(action.payload.type),
+            style: getDefaultStyle(action.payload.type)
+          };
+          const { parentId, columnId, index } = action.payload;
+          if (parentId && columnId) {
+            const parent = state.elements.find((el) => el.id === parentId);
+            if (parent && (parent.type === "columns" || parent.type === "columns-3" || parent.type === "section") && parent.content.columns) {
+              const column = parent.content.columns.find((col) => col.id === columnId);
+              if (column) {
+                column.elements.push(newElement);
+              }
+            }
+          } else {
+            if (index !== void 0 && index >= 0) {
+              state.elements.splice(index, 0, newElement);
+            } else {
+              state.elements.push(newElement);
+            }
+          }
+          state.selectedElementId = newElement.id;
+        },
+        loadState: (state, action) => {
+          state.elements = action.payload.elements;
+          state.canvasSettings = action.payload.canvasSettings;
+          state.history = { past: [], future: [] };
+          state.selectedElementId = null;
+        },
+        updateElement: (state, action) => {
+          saveHistory(state);
+          const index = state.elements.findIndex((el) => el.id === action.payload.id);
+          if (index !== -1) {
+            state.elements[index] = __spreadValues(__spreadValues({}, state.elements[index]), action.payload.changes);
+          }
+        },
+        removeElement: (state, action) => {
+          saveHistory(state);
+          state.elements = state.elements.filter((el) => el.id !== action.payload);
+          if (state.selectedElementId === action.payload) {
+            state.selectedElementId = null;
+          }
+        },
+        selectElement: (state, action) => {
+          state.selectedElementId = action.payload;
+        },
+        moveElement: (state, action) => {
+          saveHistory(state);
+          const { dragIndex, hoverIndex } = action.payload;
+          const dragElement = state.elements[dragIndex];
+          state.elements.splice(dragIndex, 1);
+          state.elements.splice(hoverIndex, 0, dragElement);
+        },
+        updateCanvasSettings: (state, action) => {
+          saveHistory(state);
+          state.canvasSettings = __spreadValues(__spreadValues({}, state.canvasSettings), action.payload);
+        }
+      }
+    });
+    ({ addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, undo, redo, loadState } = editorSlice.actions);
+    editorSlice_default = editorSlice.reducer;
+  }
+});
+
+// src/index.ts
+var index_exports = {};
+__export(index_exports, {
+  EmailEditor: () => EmailEditor,
+  SAMPLE_TEMPLATES: () => SAMPLE_TEMPLATES,
+  SignupFormBuilder: () => SignupFormBuilder,
+  addElement: () => addElement,
+  cn: () => cn,
+  generateHtml: () => generateHtml,
+  loadState: () => loadState,
+  moveElement: () => moveElement,
+  redo: () => redo,
+  removeElement: () => removeElement,
+  selectElement: () => selectElement,
+  undo: () => undo,
+  updateCanvasSettings: () => updateCanvasSettings,
+  updateElement: () => updateElement
+});
+module.exports = __toCommonJS(index_exports);
+
+// src/components/EmailEditor.tsx
+var import_react12 = __toESM(require("react"));
+var import_react_redux6 = require("react-redux");
+
+// src/store/index.ts
+var import_toolkit3 = require("@reduxjs/toolkit");
+init_editorSlice();
 
 // src/store/formEditorSlice.ts
 var import_toolkit2 = require("@reduxjs/toolkit");
@@ -844,6 +869,9 @@ function generateHtml(state) {
     `;
 }
 
+// src/components/layout/Header.tsx
+init_editorSlice();
+
 // src/components/ui/PreviewModal.tsx
 var import_react = require("react");
 var import_lucide_react = require("lucide-react");
@@ -960,17 +988,22 @@ var TemplateListModal = ({ isOpen, onClose, onLoad, fetchTemplates }) => {
   const loadTemplates = async () => {
     setLoading(true);
     try {
+      let data;
       if (fetchTemplates) {
-        const data = await fetchTemplates();
-        setTemplates(data);
+        data = await fetchTemplates();
       } else {
         const res = await fetch("/api/templates");
-        const data = await res.json();
+        data = await res.json();
+      }
+      if (Array.isArray(data)) {
         setTemplates(data);
+      } else {
+        console.error("Templates data is not an array:", data);
+        setTemplates([]);
       }
     } catch (e) {
-      console.error(e);
-      alert("Failed to load templates");
+      console.error("Failed to load templates:", e);
+      setTemplates([]);
     } finally {
       setLoading(false);
     }
@@ -1114,7 +1147,14 @@ var SubjectLineModal = ({
     if (isOpen && onAnalyze) {
       setIsLoading(true);
       setResults(null);
-      onAnalyze().then(setResults).catch((err) => {
+      onAnalyze().then((data) => {
+        if (data && Array.isArray(data.subjectLines)) {
+          setResults(data);
+        } else {
+          console.error("Analysis returned invalid format:", data);
+          setResults({ subjectLines: [], spamScore: 0 });
+        }
+      }).catch((err) => {
         console.error(err);
         alert("Analysis failed.");
         onClose();
@@ -1138,7 +1178,7 @@ var SubjectLineModal = ({
     /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "p-6 min-h-[200px]", children: isLoading ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "flex flex-col items-center justify-center h-40 text-muted-foreground animate-pulse", children: [
       /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_lucide_react4.Loader2, { size: 32, className: "mb-2 animate-spin" }),
       /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "text-sm", children: "Analyzing content..." })
-    ] }) : results ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "space-y-4", children: [
+    ] }) : results ? results.subjectLines.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "space-y-4", children: [
       /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "flex justify-between items-center text-sm mb-2", children: [
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "font-medium", children: "Recommended Subject Lines" }),
         results.spamScore !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: `px-2 py-0.5 rounded text-xs font-mono font-bold ${results.spamScore < 3 ? "bg-green-100 text-green-700" : results.spamScore < 5 ? "bg-yellow-100 text-yellow-700" : "bg-red-100 text-red-700"}`, children: [
@@ -1161,7 +1201,7 @@ var SubjectLineModal = ({
           }
         )
       ] }, idx)) })
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "text-center text-muted-foreground", children: "No result." }) })
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "text-center text-muted-foreground p-4", children: "No suggestions found." }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "text-center text-muted-foreground", children: "No result." }) })
   ] }) });
 };
 
@@ -1515,6 +1555,7 @@ var ToolsPanel = () => {
 // src/components/layout/PropertiesPanel.tsx
 var import_react10 = __toESM(require("react"));
 var import_react_redux2 = require("react-redux");
+init_editorSlice();
 var import_lucide_react10 = require("lucide-react");
 
 // src/components/layout/SpacingControl.tsx
@@ -1612,7 +1653,14 @@ var ImageGalleryModal = ({
   (0, import_react7.useEffect)(() => {
     if (isOpen && fetchImages) {
       setIsLoading(true);
-      fetchImages().then(setImages).catch(console.error).finally(() => setIsLoading(false));
+      fetchImages().then((data) => {
+        if (Array.isArray(data)) {
+          setImages(data);
+        } else {
+          console.error("fetchImages returned non-array:", data);
+          setImages([]);
+        }
+      }).catch(console.error).finally(() => setIsLoading(false));
     }
   }, [isOpen, fetchImages]);
   const handleFileUpload = async (e) => {
@@ -1674,7 +1722,7 @@ var ImageGalleryModal = ({
           onClose();
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("img", { src: url, alt: "", className: "w-full h-full object-cover" }),
+          /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("img", { src: url, alt: `Gallery image ${i + 1}`, className: "w-full h-full object-cover" }),
           /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "bg-white/90 p-2 rounded-full shadow-lg", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(import_lucide_react7.Check, { size: 16, className: "text-primary" }) }) })
         ]
       },
@@ -1884,6 +1932,7 @@ var PropertiesPanel = ({ onUploadImage, onFetchImages, mergeTags, aiFeatures }) 
   const [galleryCallback, setGalleryCallback] = import_react10.default.useState(null);
   const [aiTextCallback, setAiTextCallback] = import_react10.default.useState(null);
   const [aiImageCallback, setAiImageCallback] = import_react10.default.useState(null);
+  const [isHtmlView, setIsHtmlView] = import_react10.default.useState(false);
   const openGallery = (onChange) => {
     setGalleryCallback(() => onChange);
   };
@@ -2082,27 +2131,60 @@ var PropertiesPanel = ({ onUploadImage, onFetchImages, mergeTags, aiFeatures }) 
         /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "grid gap-2", children: [
           /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "flex justify-between items-center", children: [
             /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Label, { children: "Text Content" }),
-            (aiFeatures == null ? void 0 : aiFeatures.onTextConnect) && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
-              Button,
-              {
-                variant: "ghost",
-                size: "sm",
-                className: "h-6 px-2 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50",
-                onClick: () => setAiTextCallback(() => (newText) => handleContentChange("text", newText)),
-                children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(import_lucide_react10.Sparkles, { size: 12, className: "mr-1" }),
-                  "AI Magic"
-                ]
-              }
-            )
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "flex items-center gap-1", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                Button,
+                {
+                  variant: "ghost",
+                  size: "sm",
+                  className: cn("h-6 px-2 text-xs", !isHtmlView && "bg-muted text-foreground"),
+                  onClick: () => setIsHtmlView(false),
+                  children: "Visual"
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                Button,
+                {
+                  variant: "ghost",
+                  size: "sm",
+                  className: cn("h-6 px-2 text-xs", isHtmlView && "bg-muted text-foreground"),
+                  onClick: () => setIsHtmlView(true),
+                  children: "Code"
+                }
+              ),
+              (aiFeatures == null ? void 0 : aiFeatures.onTextConnect) && /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+                Button,
+                {
+                  variant: "ghost",
+                  size: "sm",
+                  className: "h-6 px-2 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 ml-1",
+                  onClick: () => setAiTextCallback(() => (newText) => handleContentChange("text", newText)),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(import_lucide_react10.Sparkles, { size: 12, className: "mr-1" }),
+                    "AI"
+                  ]
+                }
+              )
+            ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+          isHtmlView ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
             "textarea",
             {
               value: selectedElement.content.text || "",
               onChange: (e) => handleContentChange("text", e.target.value),
-              className: "flex min-h-[120px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              className: "flex min-h-[120px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 font-mono"
             }
+          ) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+            "div",
+            {
+              className: "flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-within:ring-1 focus-within:ring-ring overflow-y-auto",
+              contentEditable: true,
+              suppressContentEditableWarning: true,
+              onInput: (e) => handleContentChange("text", e.currentTarget.innerHTML),
+              dangerouslySetInnerHTML: { __html: selectedElement.content.text || "" },
+              style: { whiteSpace: "pre-wrap" }
+            },
+            selectedElement.id
           )
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "grid gap-2", children: [
@@ -2511,16 +2593,19 @@ var PropertiesPanel = ({ onUploadImage, onFetchImages, mergeTags, aiFeatures }) 
 // src/components/editor/Canvas.tsx
 var import_react_dnd4 = require("react-dnd");
 var import_react_redux5 = require("react-redux");
+init_editorSlice();
 
 // src/components/editor/CanvasElement.tsx
 var import_react11 = require("react");
 var import_react_dnd3 = require("react-dnd");
 var import_react_redux4 = require("react-redux");
+init_editorSlice();
 var import_lucide_react11 = require("lucide-react");
 
 // src/components/editor/ColumnDropZone.tsx
 var import_react_dnd2 = require("react-dnd");
 var import_react_redux3 = require("react-redux");
+init_editorSlice();
 var import_jsx_runtime18 = require("react/jsx-runtime");
 var ColumnDropZone = ({ parentId, columnId, elements }) => {
   const dispatch = (0, import_react_redux3.useDispatch)();
@@ -2566,22 +2651,27 @@ var EditableText = ({
   const ref = (0, import_react11.useRef)(null);
   (0, import_react11.useEffect)(() => {
     if (ref.current) {
-      if (document.activeElement !== ref.current && ref.current.innerText !== initialText) {
-        ref.current.innerText = initialText;
+      if (document.activeElement !== ref.current && ref.current.innerHTML !== initialText) {
+        ref.current.innerHTML = initialText;
       }
     }
   }, [initialText]);
+  (0, import_react11.useEffect)(() => {
+    if (ref.current && !ref.current.innerHTML) {
+      ref.current.innerHTML = initialText;
+    }
+  }, []);
   (0, import_react11.useEffect)(() => {
     if (isEditing && ref.current) {
       ref.current.focus();
     }
   }, [isEditing]);
   const handleInput = (e) => {
-    const text = e.currentTarget.innerText;
+    const text = e.currentTarget.innerHTML;
     onChange(text);
   };
   return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
-    "p",
+    "div",
     {
       ref,
       contentEditable: isEditing,
@@ -2870,15 +2960,42 @@ var Canvas = () => {
 
 // src/components/EmailEditor.tsx
 var import_jsx_runtime21 = require("react/jsx-runtime");
-var EmailEditor = ({ onSave, onLoad, onUploadImage, onFetchImages, onSendTestEmail, mergeTags, aiFeatures }) => {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_redux6.Provider, { store, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_dnd5.DndProvider, { backend: import_react_dnd_html5_backend.HTML5Backend, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "flex flex-col h-full w-full overflow-hidden bg-background text-foreground", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Header, { onSave, onLoad, onSendTestEmail, aiFeatures }),
+var EditorLayout = ({ props }) => {
+  const dispatch = (0, import_react_redux6.useDispatch)();
+  import_react12.default.useEffect(() => {
+    if (props.initialState) {
+      Promise.resolve().then(() => (init_editorSlice(), editorSlice_exports)).then(({ loadState: loadState2 }) => {
+        dispatch(loadState2(props.initialState));
+      });
+    }
+  }, [props.initialState, dispatch]);
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "flex flex-col h-full w-full overflow-hidden bg-background text-foreground", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+      Header,
+      {
+        onSave: props.onSave,
+        onLoad: props.onLoad,
+        onSendTestEmail: props.onSendTestEmail,
+        aiFeatures: props.aiFeatures
+      }
+    ),
     /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "flex flex-1 overflow-hidden relative", children: [
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(ToolsPanel, {}),
       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(Canvas, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PropertiesPanel, { onUploadImage, onFetchImages, mergeTags, aiFeatures })
+      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+        PropertiesPanel,
+        {
+          onUploadImage: props.onUploadImage,
+          onFetchImages: props.onFetchImages,
+          mergeTags: props.mergeTags,
+          aiFeatures: props.aiFeatures
+        }
+      )
     ] })
-  ] }) }) });
+  ] });
+};
+var EmailEditor = (props) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_redux6.Provider, { store, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_dnd5.DndProvider, { backend: import_react_dnd_html5_backend.HTML5Backend, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(EditorLayout, { props }) }) });
 };
 
 // src/components/SignupFormBuilder.tsx
@@ -2887,11 +3004,11 @@ var import_react_dnd9 = require("react-dnd");
 var import_react_dnd_html5_backend2 = require("react-dnd-html5-backend");
 
 // src/components/form-builder/FormLayout.tsx
-var import_react14 = require("react");
+var import_react15 = require("react");
 var import_react_redux12 = require("react-redux");
 
 // src/components/form-builder/StepNavigator.tsx
-var import_react12 = __toESM(require("react"));
+var import_react13 = __toESM(require("react"));
 var import_react_redux7 = require("react-redux");
 var import_lucide_react12 = require("lucide-react");
 var import_jsx_runtime22 = require("react/jsx-runtime");
@@ -2902,7 +3019,7 @@ var StepNavigator = () => {
     dispatch(addStep({ name: "New Step" }));
   };
   return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: "flex items-center space-x-1", children: [
-    steps.map((step, index) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_react12.default.Fragment, { children: [
+    steps.map((step, index) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_react13.default.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
         "div",
         {
@@ -2939,7 +3056,7 @@ var import_react_redux9 = require("react-redux");
 var import_react_dnd7 = require("react-dnd");
 
 // src/components/form-builder/FormCanvasElement.tsx
-var import_react13 = __toESM(require("react"));
+var import_react14 = __toESM(require("react"));
 var import_react_dnd6 = require("react-dnd");
 var import_react_redux8 = require("react-redux");
 var import_lucide_react13 = require("lucide-react");
@@ -2948,8 +3065,8 @@ var FormCanvasElement = ({ element, index }) => {
   const dispatch = (0, import_react_redux8.useDispatch)();
   const selectedId = (0, import_react_redux8.useSelector)((state) => state.formEditor.selectedElementId);
   const isSelected = selectedId === element.id;
-  const [isEditing, setIsEditing] = (0, import_react13.useState)(false);
-  const ref = (0, import_react13.useRef)(null);
+  const [isEditing, setIsEditing] = (0, import_react14.useState)(false);
+  const ref = (0, import_react14.useRef)(null);
   const [{ handlerId }, drop] = (0, import_react_dnd6.useDrop)({
     accept: "FORM_ELEMENT",
     collect(monitor) {
@@ -3228,9 +3345,9 @@ var StylesPanel_default = StylesPanel;
 var import_react_redux11 = require("react-redux");
 
 // src/components/ui/switch.tsx
-var React19 = __toESM(require("react"));
+var React20 = __toESM(require("react"));
 var import_jsx_runtime27 = require("react/jsx-runtime");
-var Switch = React19.forwardRef((_a, ref) => {
+var Switch = React20.forwardRef((_a, ref) => {
   var _b = _a, { className, checked, onCheckedChange } = _b, props = __objRest(_b, ["className", "checked", "onCheckedChange"]);
   return /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("label", { className: cn("inline-flex relative items-center cursor-pointer", className), children: [
     /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(
@@ -3348,8 +3465,8 @@ var import_lucide_react16 = require("lucide-react");
 var import_jsx_runtime30 = require("react/jsx-runtime");
 var FormLayout = () => {
   const dispatch = (0, import_react_redux12.useDispatch)();
-  const [activeTab, setActiveTab] = (0, import_react14.useState)("blocks");
-  const [viewMode, setViewMode] = (0, import_react14.useState)("desktop");
+  const [activeTab, setActiveTab] = (0, import_react15.useState)("blocks");
+  const [viewMode, setViewMode] = (0, import_react15.useState)("desktop");
   const handleSave = () => {
     console.log("Saving form...");
   };
@@ -3425,9 +3542,248 @@ var import_jsx_runtime31 = require("react/jsx-runtime");
 var SignupFormBuilder = (props) => {
   return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(import_react_redux13.Provider, { store, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(import_react_dnd9.DndProvider, { backend: import_react_dnd_html5_backend2.HTML5Backend, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "signup-form-builder-container", style: { height: "100vh", display: "flex", flexDirection: "column" }, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(FormLayout_default, {}) }) }) });
 };
+
+// src/lib/sample-templates.ts
+var SAMPLE_TEMPLATES = [
+  {
+    id: "ultimate-launch",
+    name: "Ultimate Product Launch",
+    data: {
+      history: { past: [], future: [] },
+      selectedElementId: null,
+      canvasSettings: {
+        width: 600,
+        backgroundColor: "#ffffff",
+        fontFamily: "'Inter', sans-serif"
+      },
+      elements: [
+        // Row 1: Header
+        {
+          id: "header-logo",
+          type: "image",
+          content: {
+            url: "https://via.placeholder.com/200x60/ffffff/333333?text=NEXUS+LAUNCH",
+            alt: "Nexus Logo"
+          },
+          style: { padding: "20px", textAlign: "center", backgroundColor: "#111827" }
+        },
+        // Row 2: Hero Video Area
+        {
+          id: "hero-video",
+          type: "video",
+          content: {
+            url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            thumbnailUrl: "https://images.unsplash.com/photo-1535223289827-42f1e9919769?w=1200&q=80",
+            alt: "Launch Video"
+          },
+          style: { padding: "0", width: "100%" }
+        },
+        // Row 3: Countdown Timer
+        {
+          id: "launch-countdown",
+          type: "countdown",
+          content: {
+            endTime: new Date(Date.now() + 864e5 * 3).toISOString()
+            // 3 days from now
+          },
+          style: { padding: "30px 0", backgroundColor: "#111827", color: "#ffffff" }
+        },
+        // Row 4: Intro Text
+        {
+          id: "intro-text",
+          type: "text",
+          content: {
+            text: '<h1 style="text-align: center; color: #111827; margin-bottom: 10px;">The Future is Here</h1><p style="text-align: center; color: #6b7280; font-size: 18px;">We have combined design, speed, and intelligence into one platform.</p>'
+          },
+          style: { padding: "40px 20px 20px 20px", backgroundColor: "#ffffff" }
+        },
+        // Row 5: 3-Column Features
+        {
+          id: "features-grid",
+          type: "columns-3",
+          content: {
+            columns: [
+              {
+                id: "col-1",
+                elements: [
+                  {
+                    id: "feat-1-img",
+                    type: "image",
+                    content: { url: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png", alt: "Speed" },
+                    style: { width: "48px", margin: "0 auto 10px auto" }
+                  },
+                  {
+                    id: "feat-1-text",
+                    type: "text",
+                    content: { text: '<h4 style="text-align: center; margin: 0;">Lightning Fast</h4><p style="text-align: center; font-size: 12px; color: #666;">Optimized for speed.</p>' },
+                    style: { padding: "0 10px" }
+                  }
+                ]
+              },
+              {
+                id: "col-2",
+                elements: [
+                  {
+                    id: "feat-2-img",
+                    type: "image",
+                    content: { url: "https://cdn-icons-png.flaticon.com/512/3135/3135768.png", alt: "Secure" },
+                    style: { width: "48px", margin: "0 auto 10px auto" }
+                  },
+                  {
+                    id: "feat-2-text",
+                    type: "text",
+                    content: { text: '<h4 style="text-align: center; margin: 0;">Bank Grade</h4><p style="text-align: center; font-size: 12px; color: #666;">Security first design.</p>' },
+                    style: { padding: "0 10px" }
+                  }
+                ]
+              },
+              {
+                id: "col-3",
+                elements: [
+                  {
+                    id: "feat-3-img",
+                    type: "image",
+                    content: { url: "https://cdn-icons-png.flaticon.com/512/3135/3135823.png", alt: "Global" },
+                    style: { width: "48px", margin: "0 auto 10px auto" }
+                  },
+                  {
+                    id: "feat-3-text",
+                    type: "text",
+                    content: { text: '<h4 style="text-align: center; margin: 0;">Global Scale</h4><p style="text-align: center; font-size: 12px; color: #666;">Deploy anywhere.</p>' },
+                    style: { padding: "0 10px" }
+                  }
+                ]
+              }
+            ]
+          },
+          style: { padding: "20px", backgroundColor: "#f9fafb" }
+        },
+        // Spacer
+        { id: "space-1", type: "spacer", content: {}, style: { height: "40px" } },
+        // Row 6: HTML Block (Custom Badge)
+        {
+          id: "custom-html",
+          type: "html",
+          content: {
+            html: '<div style="border: 2px dashed #6366f1; padding: 20px; text-align: center; border-radius: 8px; background: #eef2ff;"><span style="color: #4f46e5; font-weight: bold;">EARLY BIRD ACCESS</span></div>'
+          },
+          style: { padding: "0 40px" }
+        },
+        // Row 7: CTA Button
+        {
+          id: "main-cta",
+          type: "button",
+          content: { label: "Claim Your Spot Now", url: "https://example.com" },
+          style: { padding: "40px", textAlign: "center" }
+        },
+        // Divider
+        { id: "footer-div", type: "divider", content: {}, style: { padding: "20px 0", borderTopColor: "#e5e7eb" } },
+        // Row 8: Social Links
+        {
+          id: "footer-social",
+          type: "social",
+          content: {
+            socialLinks: [
+              { network: "twitter", url: "#" },
+              { network: "instagram", url: "#" },
+              { network: "linkedin", url: "#" }
+            ]
+          },
+          style: { padding: "0 0 20px 0" }
+        }
+      ]
+    }
+  },
+  {
+    id: "fashion-sale",
+    name: "Summer Lookbook",
+    data: {
+      history: { past: [], future: [] },
+      selectedElementId: null,
+      canvasSettings: {
+        width: 600,
+        backgroundColor: "#fff1f2",
+        fontFamily: "'Playfair Display', serif"
+      },
+      elements: [
+        {
+          id: "sale-header",
+          type: "text",
+          content: {
+            text: '<h1 style="text-align: center; font-size: 42px; margin: 20px 0; color: #be123c;">SUMMER DROP</h1>'
+          },
+          style: { padding: "20px" }
+        },
+        {
+          id: "sale-countdown",
+          type: "countdown",
+          content: {
+            endTime: new Date(Date.now() + 864e5 * 1).toISOString()
+          },
+          style: { padding: "10px 0 30px 0" }
+        },
+        {
+          id: "collection-columns",
+          type: "columns",
+          content: {
+            columns: [
+              {
+                id: "c-1",
+                elements: [
+                  {
+                    id: "p-1",
+                    type: "product",
+                    content: {
+                      imageUrl: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80",
+                      text: "Floral Dress",
+                      price: "89.00",
+                      currency: "$",
+                      label: "Shop",
+                      url: "#"
+                    },
+                    style: { padding: "10px", backgroundColor: "#fff", borderRadius: "4px" }
+                  }
+                ]
+              },
+              {
+                id: "c-2",
+                elements: [
+                  {
+                    id: "p-2",
+                    type: "product",
+                    content: {
+                      imageUrl: "https://images.unsplash.com/photo-1529139574466-a302c27e3844?w=600&q=80",
+                      text: "Summer Hat",
+                      price: "45.00",
+                      currency: "$",
+                      label: "Shop",
+                      url: "#"
+                    },
+                    style: { padding: "10px", backgroundColor: "#fff", borderRadius: "4px" }
+                  }
+                ]
+              }
+            ]
+          },
+          style: { padding: "0 20px 20px 20px" }
+        },
+        {
+          id: "free-shipping",
+          type: "text",
+          content: { text: '<p style="text-align: center; font-style: italic;">Free shipping on all orders over $100</p>' },
+          style: { padding: "20px" }
+        }
+      ]
+    }
+  }
+];
+
+// src/index.ts
+init_editorSlice();
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   EmailEditor,
+  SAMPLE_TEMPLATES,
   SignupFormBuilder,
   addElement,
   cn,

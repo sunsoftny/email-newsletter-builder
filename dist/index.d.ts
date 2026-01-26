@@ -133,6 +133,7 @@ interface EditorState {
 }
 
 interface EmailEditorProps {
+    initialState?: EditorState | null;
     onSave?: (data: any) => Promise<void>;
     onLoad?: () => Promise<any[]>;
     onUploadImage?: (file: File) => Promise<string>;
@@ -152,6 +153,12 @@ interface SignupFormBuilderProps {
 declare const SignupFormBuilder: React.FC<SignupFormBuilderProps>;
 
 declare function generateHtml(state: EditorState): string;
+
+declare const SAMPLE_TEMPLATES: {
+    id: string;
+    name: string;
+    data: EditorState;
+}[];
 
 declare const addElement: _reduxjs_toolkit.ActionCreatorWithPayload<{
     type: EditorElement["type"];
@@ -176,4 +183,4 @@ declare const loadState: _reduxjs_toolkit.ActionCreatorWithPayload<EditorState, 
 
 declare function cn(...inputs: ClassValue[]): string;
 
-export { type AiFeatures, type CanvasSettings, type Column, type EditorElement, type EditorState, type ElementStyle, type ElementType, EmailEditor, type EmailEditorProps, type FormBehavior, type FormEditorState, type FormSettings, type FormStep, type MergeTag, SignupFormBuilder, type SocialItem, addElement, cn, generateHtml, loadState, moveElement, redo, removeElement, selectElement, undo, updateCanvasSettings, updateElement };
+export { type AiFeatures, type CanvasSettings, type Column, type EditorElement, type EditorState, type ElementStyle, type ElementType, EmailEditor, type EmailEditorProps, type FormBehavior, type FormEditorState, type FormSettings, type FormStep, type MergeTag, SAMPLE_TEMPLATES, SignupFormBuilder, type SocialItem, addElement, cn, generateHtml, loadState, moveElement, redo, removeElement, selectElement, undo, updateCanvasSettings, updateElement };

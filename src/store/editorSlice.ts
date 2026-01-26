@@ -196,7 +196,7 @@ function getDefaultStyle(type: EditorElement['type']) {
         case 'image': return { ...base, width: '100%', textAlign: 'center' as const };
         case 'spacer': return { ...base, height: '32px' };
         case 'divider': return { ...base, borderTopWidth: '1px', borderTopColor: '#eeeeee', borderTopStyle: 'solid', paddingTop: '10px', paddingBottom: '10px' };
-        case 'section': return { padding: '20px 0px', margin: '0px', backgroundColor: '#ffffff', width: '100%', mobile: {} };
+        case 'section': return { padding: '20px 0px', margin: '0px', backgroundColor: '#ffffff', backgroundImage: '', backgroundSize: 'cover' as const, backgroundPosition: 'center' as const, backgroundRepeat: 'no-repeat' as const, width: '100%', mobile: {} };
         case 'product': return { ...base, backgroundColor: '#ffffff', textAlign: 'center' as const };
         case 'video': return { ...base, width: '100%', textAlign: 'center' as const };
         case 'countdown': return { ...base, padding: '20px', backgroundColor: '#333333', color: '#ffffff', textAlign: 'center' as const };

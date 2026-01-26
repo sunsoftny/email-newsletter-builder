@@ -1,6 +1,20 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [1.0.30] - 2026-01-26
+
+### Features
+- **Native OpenAI Integration**: Replaced mock AI with real OpenAI implementation for Layout, Text, Image, and Analysis features using GPT-4o and DALL-E 3.
+- **CTA Over Image**: Added `backgroundImage` support to Sections, enabling "Hero" style layouts with text overlay.
+- **Media Gallery for Backgrounds**: Background Image input now supports the Media Gallery picker and AI generation.
+- **Enhanced Editor UX**:
+    - **Hover Labels**: Elements now show their type (e.g., "Button", "Text") on hover.
+    - **Add Section Button**: Quick "+" button appears between elements to insert new sections instantly.
+    - **Visual improvements**: Refined selection borders and drop indicators for a cleaner look (1px vs 2px).
+- **Graceful Error Handling**: Added robust validation for AI responses to prevent UI crashes if the API returns malformed data.
+
+### Fixed
+- **API Routes**: Corrected template string escaping issues in Next.js API routes.
 
 ## [1.0.29] - 2026-01-13
 

@@ -590,11 +590,12 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
             <PropertySection title={isMobile ? "Appearance (Mobile)" : "Appearance"} icon={Palette}>
                 {selectedElement.type === 'section' && (
                     <div className="grid gap-2 mb-4">
-                        <Label>Background Image URL</Label>
-                        <Input
+                        <ImageInput
+                            label="Background Image URL"
                             value={getStyleValue('backgroundImage')?.replace(/^url\(['"](.+)['"]\)$/, '$1') || ''}
-                            onChange={(e) => handleStyleChange('backgroundImage', e.target.value ? `url('${e.target.value}')` : '')}
-                            placeholder="https://example.com/image.jpg"
+                            onChange={(val) => handleStyleChange('backgroundImage', val ? `url('${val}')` : '')}
+                            onPickImage={() => openGallery((val) => handleStyleChange('backgroundImage', val ? `url('${val}')` : ''))}
+                            onGenerateImage={aiFeatures?.onImageConnect ? () => setAiImageCallback(() => (url: string) => handleStyleChange('backgroundImage', url ? `url('${url}')` : '')) : undefined}
                         />
                     </div>
                 )}
