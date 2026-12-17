@@ -3,7 +3,19 @@
 // Settings for the selected block.
 import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode } from "react";
 
-import { BUTTON_COLORS, isHttpUrl, type Block, type ImageBlock } from "../blocks";
+import { Plus, X } from "lucide-react";
+
+import {
+  BUTTON_COLORS,
+  isHttpUrl,
+  MAX_SOCIAL_LINKS,
+  SOCIAL_LABELS,
+  SOCIAL_NETWORKS,
+  type Block,
+  type ImageBlock,
+  type SocialBlock,
+  type SocialNetwork,
+} from "../blocks";
 import { useInsertable } from "./insert";
 
 type Change = (block: Block, merge?: string) => void;
@@ -101,6 +113,66 @@ function ImageSettings({ block, onChange, onUploadImage, onError, uploadHelp = U
   );
 }
 
+function SocialSettings({ block, onChange }: { block: SocialBlock; onChange: Change }) {
+  const setLink = (i: number, patch: Partial<SocialBlock["links"][number]>, merge?: string) =>
+    onChange({ ...block, links: block.links.map((l, j) => (j === i ? { ...l, ...patch } : l)) }, merge);
+  // The next network not used yet, so "Add link" offers something new.
+  const unused = SOCIAL_NETWORKS.find((n) => !block.links.some((l) => l.network === n)) ?? "website";
+  return (
+    <>
+      <fieldset className="enb-fieldset">
+        <legend className="enb-legend">Links</legend>
+        {block.links.map((l, i) => {
+          const bad = !isHttpUrl(l.url);
+          return (
+            <div key={i} className="enb-social-row">
+              <select
+                aria-label={`Link ${i + 1} network`}
+                value={l.network}
+                onChange={(e) => setLink(i, { network: e.target.value as SocialNetwork })}
+                className="enb-input"
+              >
+                {SOCIAL_NETWORKS.map((n) => (
+                  <option key={n} value={n}>{SOCIAL_LABELS[n]}</option>
+                ))}
+              </select>
+              <input
+                type="url"
+                aria-label={`Link ${i + 1} URL`}
+                aria-invalid={bad || undefined}
+                value={l.url}
+                placeholder="https://"
+                onChange={(e) => setLink(i, { url: e.target.value }, `s-social${i}`)}
+                className="enb-input enb-mono"
+              />
+              {block.links.length > 1 && (
+                <button
+                  type="button"
+                  aria-label={`Remove link ${i + 1}`}
+                  onClick={() => onChange({ ...block, links: block.links.filter((_, j) => j !== i) })}
+                  className="enb-icon-button"
+                >
+                  <X aria-hidden />
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {block.links.some((l) => !isHttpUrl(l.url)) && <p className="enb-error">Enter each link starting with https://</p>}
+        <button
+          type="button"
+          disabled={block.links.length >= MAX_SOCIAL_LINKS}
+          onClick={() => onChange({ ...block, links: [...block.links, { network: unused, url: "https://" }] })}
+          className="enb-text-button"
+        >
+          <Plus aria-hidden /> Add link
+        </button>
+      </fieldset>
+      <Segmented label="Alignment" value={block.align ?? "center"} options={[["left", "Left"], ["center", "Center"]]} onChange={(align) => onChange({ ...block, align })} />
+    </>
+  );
+}
+
 export type BlockSettingsProps = {
   block: Block;
   onChange: Change;
@@ -182,6 +254,8 @@ function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: Bl
           ))}
         </>
       );
+    case "social":
+      return <SocialSettings block={block} onChange={onChange} />;
     case "divider":
       return <p className="enb-note">A thin line between sections. No settings.</p>;
     case "spacer":

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+- **Social links block** (`social`): up to 8 links to Facebook, Instagram, LinkedIn, X, YouTube, TikTok, GitHub or a website, rendered as a row of named links ("Instagram · LinkedIn · X"), left or centred. Text links rather than icons, so they show with images off and read well in screen readers. In the plain-text version, one "Network: URL" line each.
+- `SOCIAL_NETWORKS`, `SOCIAL_LABELS` and `MAX_SOCIAL_LINKS` are exported.
+
+Stored blocks from 2.0 render exactly as before.
+
 ## 2.0.0
 
 A rewrite: a block-based editor with an email-safe renderer. Nothing from 1.x carries over; 1.x stays on the `v1` branch and as `email-newsletter-builder@1`.

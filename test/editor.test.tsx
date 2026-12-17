@@ -128,6 +128,37 @@ describe("NewsletterEditor", () => {
     expect(last().find((b) => b.type === "button")).toMatchObject({ align: "full" });
   });
 
+  it("edits social links", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("button", { name: "Social links" }));
+    const social = () => last().find((b) => b.type === "social") as Extract<Block, { type: "social" }>;
+    expect(social().links.map((l) => l.network)).toEqual(["facebook", "instagram", "linkedin"]);
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    await user.selectOptions(within(settings).getByRole("combobox", { name: "Link 1 network" }), "x");
+    const url = within(settings).getByRole("textbox", { name: "Link 1 URL" });
+    await user.clear(url);
+    await user.type(url, "https://x.com/acme");
+    expect(social().links[0]).toEqual({ network: "x", url: "https://x.com/acme" });
+    await user.click(within(settings).getByRole("button", { name: "Remove link 2" }));
+    expect(social().links.map((l) => l.network)).toEqual(["x", "linkedin"]);
+    await user.click(within(settings).getByRole("button", { name: "Add link" }));
+    expect(social().links).toHaveLength(3);
+    await user.click(within(settings).getByRole("radio", { name: "Left" }));
+    expect(social().align).toBe("left");
+    // The canvas shows the networks as they will read in the email.
+    expect(screen.getByRole("group", { name: "Social links block, selected" })).toHaveTextContent("X · LinkedIn");
+  });
+
+  it("stops at 8 social links and keeps at least one", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Social links" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    for (let i = 0; i < 5; i++) await user.click(within(settings).getByRole("button", { name: "Add link" }));
+    expect(within(settings).getByRole("button", { name: "Add link" })).toBeDisabled();
+    for (let i = 8; i > 1; i--) await user.click(within(settings).getByRole("button", { name: `Remove link ${i}` }));
+    expect(within(settings).queryByRole("button", { name: "Remove link 1" })).not.toBeInTheDocument();
+  });
+
   it("uses the host's notify when given one", async () => {
     const notify = vi.fn();
     const { user } = setup({ notify });

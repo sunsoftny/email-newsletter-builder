@@ -30,6 +30,7 @@ import {
   PanelBottom,
   Pilcrow,
   RectangleHorizontal,
+  Share2,
   type LucideIcon,
 } from "lucide-react";
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
@@ -135,6 +136,7 @@ export const BLOCK_ICONS: Record<BlockType, LucideIcon> = {
   image: Image,
   button: RectangleHorizontal,
   columns: Columns2,
+  social: Share2,
   divider: Minus,
   spacer: MoveVertical,
   footer: PanelBottom,

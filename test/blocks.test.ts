@@ -7,7 +7,7 @@ const error = (value: unknown) => validateBlocks(value);
 
 describe("validateBlocks", () => {
   it("applies the rules, naming the block and field", () => {
-    expect(error([{ type: "video" }])).toEqual({ index: 0, field: "type", message: "Must be one of: heading, text, image, button, columns, divider, spacer, footer." });
+    expect(error([{ type: "video" }])).toEqual({ index: 0, field: "type", message: "Must be one of: heading, text, image, button, columns, social, divider, spacer, footer." });
     expect(error([{ type: "text", text: "x", font: "Comic" }])).toMatchObject({ index: 0, field: "font", message: "Unknown field for this block type." });
     expect(error([{ type: "image", url: "javascript:alert(1)" }])).toMatchObject({ field: "url", message: "Must be an http(s) URL." });
     expect(error([{ type: "image", url: "https://a.io/{{x}}" }])).toMatchObject({ field: "url" });
@@ -22,6 +22,23 @@ describe("validateBlocks", () => {
     expect(error([{ type: "heading", text: "x".repeat(201) }])).toMatchObject({ message: "At most 200 characters." });
     expect(error(Array(MAX_BLOCKS + 1).fill({ type: "divider" }))).toEqual({ message: "At most 60 blocks." });
     expect(error("nope")).toEqual({ message: "Must be a list of blocks." });
+  });
+
+  it("checks social links", () => {
+    const social = (extra: Record<string, unknown>) => error([{ type: "social", ...extra }]);
+    expect(social({ links: [{ network: "x", url: "https://x.com/acme" }] })).toBeNull();
+    expect(social({ links: [{ network: "x", url: "https://x.com/acme" }], align: "left" })).toBeNull();
+    expect(social({})).toMatchObject({ field: "links", message: "This field is required." });
+    expect(social({ links: [] })).toMatchObject({ field: "links", message: "Must be 1 to 8 links." });
+    expect(social({ links: Array(9).fill({ network: "x", url: "https://x.com" }) })).toMatchObject({ message: "Must be 1 to 8 links." });
+    expect(social({ links: [{ network: "x" }] })).toMatchObject({ message: "Each link has exactly 'network' and 'url'." });
+    expect(social({ links: [{ network: "x", url: "https://x.com", label: "Hi" }] })).toMatchObject({ message: "Each link has exactly 'network' and 'url'." });
+    expect(social({ links: [{ network: "myspace", url: "https://x.com" }] })).toMatchObject({
+      field: "links",
+      message: "Link 1: network must be one of: facebook, instagram, linkedin, x, youtube, tiktok, github, website.",
+    });
+    expect(social({ links: [{ network: "x", url: "https://x.com" }, { network: "x", url: "javascript:alert(1)" }] })).toMatchObject({ message: "Link 2: Must be an http(s) URL." });
+    expect(social({ links: [{ network: "x", url: "https://x.com" }], align: "full" })).toMatchObject({ field: "align", message: "Must be left or center." });
   });
 
   it("is not fooled by built-in object properties", () => {
@@ -41,6 +58,7 @@ describe("validateBlocks", () => {
       const b = newBlock(type);
       if (b.type === "image") b.url = "https://a.io/x.png";
       if (b.type === "button") b.url = "https://a.io";
+      if (b.type === "social") b.links = b.links.map((l) => ({ ...l, url: "https://a.io" }));
       expect(validateBlocks([b]), type).toBeNull();
     }
     expect(validateBlocks(STARTER.map((b) => (b.type === "button" ? { ...b, url: "https://a.io" } : b)))).toBeNull();
@@ -59,6 +77,8 @@ describe("the model", () => {
     expect(blockProblem({ type: "image", url: "https://a.io/x.png", link: "ftp://x" })).toBe("the link must start with https://");
     expect(blockProblem({ type: "button", label: "Go", url: "https://" })).toBe("add a link starting with https://");
     expect(blockProblem({ type: "button", label: "Go", url: "https://a.io", color: "#12" })).toBe("the colour must be like #2a64e0");
+    expect(blockProblem({ type: "social", links: [{ network: "x", url: "https://x.com" }, { network: "github", url: "https://" }] })).toBe("add a link starting with https:// for GitHub");
+    expect(blockProblem({ type: "social", links: [] })).toBe("add at least one link");
     expect(blockProblem({ type: "text", text: "" })).toBeNull();
   });
 

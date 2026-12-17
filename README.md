@@ -2,7 +2,7 @@
 
 A block-based newsletter editor for React, and a renderer that turns the blocks into email HTML that works in Gmail, Outlook and Apple Mail.
 
-- **Blocks, not free-form HTML.** A newsletter is a list of blocks (heading, text, image, button, two columns, divider, spacer, footer), stored as plain JSON.
+- **Blocks, not free-form HTML.** A newsletter is a list of blocks (heading, text, image, button, two columns, social links, divider, spacer, footer), stored as plain JSON.
 - **Email-safe output.** `renderHtml` builds a 600px table layout with inline styles only: no scripts, no `<style>`, no classes. Every piece of text is escaped.
 - **Drag and drop, keyboard and undo.** Drag blocks from the palette or reorder them by their grip. Arrow keys, Alt+arrows, Delete and Ctrl/Cmd+Z work too.
 - **Personalisation.** `{{first_name}}`, `{{email}}` and other variables pass through the renderer untouched, for your sending service to fill in per contact.
@@ -82,6 +82,7 @@ The HTML contains `{{unsubscribe_url}}` in its footer, plus any variables the au
 | `image` | `url` (required, http or https), `alt`, `link` (URL or `null`) |
 | `button` | `label` (required, up to 100), `url` (required), `color` (`#rrggbb`), `align` (`left`, `center` or `full`), `radius` (0 to 24) |
 | `columns` | `columns`: exactly two `{ heading?, text? }` |
+| `social` | `links`: 1 to 8 `{ network, url }`, where `network` is `facebook`, `instagram`, `linkedin`, `x`, `youtube`, `tiktok`, `github` or `website`; `align` (`left` or `center`, the default). Rendered as a row of named links |
 | `divider` | none |
 | `spacer` | `height` (4 to 120) |
 | `footer` | `text`, `address`. The unsubscribe link is always added; without a footer block a standard one is used |

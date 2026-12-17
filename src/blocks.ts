@@ -18,6 +18,21 @@ export type ButtonBlock = {
 };
 export type Column = { heading?: string; text?: string };
 export type ColumnsBlock = { type: "columns"; columns: Column[] };
+export const SOCIAL_NETWORKS = ["facebook", "instagram", "linkedin", "x", "youtube", "tiktok", "github", "website"] as const;
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
+export const SOCIAL_LABELS: Record<SocialNetwork, string> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+  x: "X",
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  github: "GitHub",
+  website: "Website",
+};
+export const MAX_SOCIAL_LINKS = 8;
+export type SocialLink = { network: SocialNetwork; url: string };
+export type SocialBlock = { type: "social"; links: SocialLink[]; align?: "left" | "center" };
 export type DividerBlock = { type: "divider" };
 export type SpacerBlock = { type: "spacer"; height?: number };
 export type FooterBlock = { type: "footer"; text?: string; address?: string };
@@ -28,6 +43,7 @@ export type Block =
   | ImageBlock
   | ButtonBlock
   | ColumnsBlock
+  | SocialBlock
   | DividerBlock
   | SpacerBlock
   | FooterBlock;
@@ -43,6 +59,7 @@ export const BLOCK_FIELDS: Record<BlockType, Record<string, boolean>> = {
   image: { url: true, alt: false, link: false },
   button: { label: true, url: true, color: false, align: false, radius: false },
   columns: { columns: true },
+  social: { links: true, align: false },
   divider: {},
   spacer: { height: false },
   footer: { text: false, address: false },
@@ -56,13 +73,14 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   image: "Image",
   button: "Button",
   columns: "Two columns",
+  social: "Social links",
   divider: "Divider",
   spacer: "Spacer",
   footer: "Footer",
 };
 
 /** The blocks offered in the editor's palette, in order. */
-export const PALETTE: BlockType[] = ["heading", "text", "image", "button", "columns", "divider", "spacer", "footer"];
+export const PALETTE: BlockType[] = ["heading", "text", "image", "button", "columns", "social", "divider", "spacer", "footer"];
 
 export const BUTTON_COLORS = [
   { value: "#2a64e0", name: "Blue" },
@@ -84,6 +102,16 @@ export function newBlock(type: BlockType): Block {
       return { type, label: "Read more", url: "https://", color: "#2a64e0", align: "left", radius: 6 };
     case "columns":
       return { type, columns: [{ heading: "First", text: "A short line." }, { heading: "Second", text: "Another short line." }] };
+    case "social":
+      return {
+        type,
+        links: [
+          { network: "facebook", url: "https://" },
+          { network: "instagram", url: "https://" },
+          { network: "linkedin", url: "https://" },
+        ],
+        align: "center",
+      };
     case "divider":
       return { type };
     case "spacer":
@@ -152,6 +180,18 @@ function checkColumns(value: unknown) {
   return null;
 }
 
+function checkSocialLinks(value: unknown) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_SOCIAL_LINKS) return `Must be 1 to ${MAX_SOCIAL_LINKS} links.`;
+  for (const [i, link] of value.entries()) {
+    const keys = typeof link === "object" && link !== null && !Array.isArray(link) ? Object.keys(link).sort() : null;
+    if (!keys || keys.length !== 2 || keys[0] !== "network" || keys[1] !== "url") return "Each link has exactly 'network' and 'url'.";
+    if (!(SOCIAL_NETWORKS as readonly unknown[]).includes(link.network)) return `Link ${i + 1}: network must be one of: ${SOCIAL_NETWORKS.join(", ")}.`;
+    const problem = checkUrl(link.url, false);
+    if (problem) return `Link ${i + 1}: ${problem}`;
+  }
+  return null;
+}
+
 const CHECKS: Record<BlockType, Record<string, (v: unknown) => string | null>> = {
   heading: { text: (v) => checkText(v, 200), level: (v) => (v === 1 || v === 2 ? null : "Must be 1 or 2.") },
   text: { text: (v) => checkText(v, 5000) },
@@ -164,6 +204,7 @@ const CHECKS: Record<BlockType, Record<string, (v: unknown) => string | null>> =
     radius: (v) => (isInt(v) && v >= 0 && v <= 24 ? null : "Must be a whole number from 0 to 24."),
   },
   columns: { columns: checkColumns },
+  social: { links: checkSocialLinks, align: (v) => (v === "left" || v === "center" ? null : "Must be left or center.") },
   divider: {},
   spacer: { height: (v) => (isInt(v) && v >= 4 && v <= 120 ? null : "Must be a whole number from 4 to 120.") },
   footer: { text: (v) => checkText(v, 1000), address: (v) => checkText(v, 300) },
@@ -203,5 +244,10 @@ export function blockProblem(b: Block): string | null {
   if (b.type === "image" && b.link && !isHttpUrl(b.link)) return "the link must start with https://";
   if (b.type === "button" && !isHttpUrl(b.url)) return "add a link starting with https://";
   if (b.type === "button" && b.color && !HEX_RE.test(b.color)) return "the colour must be like #2a64e0";
+  if (b.type === "social" && b.links.length === 0) return "add at least one link";
+  if (b.type === "social") {
+    const bad = b.links.find((l) => !isHttpUrl(l.url));
+    if (bad) return `add a link starting with https:// for ${SOCIAL_LABELS[bad.network]}`;
+  }
   return null;
 }

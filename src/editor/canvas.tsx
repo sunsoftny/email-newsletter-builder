@@ -8,7 +8,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 
-import { BLOCK_LABELS, fillSample, type Block, type Column } from "../blocks";
+import { BLOCK_LABELS, fillSample, SOCIAL_LABELS, type Block, type Column } from "../blocks";
 import { textColorFor } from "../render";
 import { blockId, CanvasDrop, useDropAt, type DragData } from "./dnd";
 import { useInsertable } from "./insert";
@@ -87,6 +87,19 @@ function BlockBody({ block, index, onChange, firstName }: { block: Block; index:
               </div>
             );
           })}
+        </div>
+      );
+    case "social":
+      return (
+        <div className="enb-social" style={{ textAlign: block.align === "left" ? "left" : "center" }}>
+          {block.links.length === 0
+            ? "Add a link in the panel"
+            : block.links.map((l, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="enb-social-dot"> · </span>}
+                  <span className="enb-social-link">{SOCIAL_LABELS[l.network]}</span>
+                </span>
+              ))}
         </div>
       );
     case "divider":
