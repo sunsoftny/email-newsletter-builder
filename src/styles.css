@@ -380,7 +380,7 @@
 .enb-help code { font-family: var(--enb-font-mono, ui-monospace, monospace); font-size: 0.95em; }
 
 /* Starting layouts */
-.enb-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.enb-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 .enb-layout {
   display: flex;
   flex-direction: column;
