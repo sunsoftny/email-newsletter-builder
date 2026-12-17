@@ -1,0 +1,202 @@
+"use client";
+
+// Settings for the selected block.
+import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode } from "react";
+
+import { BUTTON_COLORS, isHttpUrl, type Block, type ImageBlock } from "../blocks";
+import { useInsertable } from "./insert";
+
+type Change = (block: Block, merge?: string) => void;
+
+/** Label above, help below; an error replaces the help. */
+export function Field({ label, help, error, children }: { label: ReactNode; help?: ReactNode; error?: string | null; children: ReactElement<Record<string, unknown>> }) {
+  const id = useId();
+  const noteId = `${id}-note`;
+  const note = error || help;
+  const control = isValidElement(children)
+    ? cloneElement(children, { id, "aria-describedby": note ? noteId : undefined, "aria-invalid": error ? true : undefined })
+    : children;
+  return (
+    <div className="enb-field">
+      <label htmlFor={id} className="enb-label">{label}</label>
+      {control}
+      {note && <p id={noteId} className={error ? "enb-error" : "enb-help"}>{note}</p>}
+    </div>
+  );
+}
+
+function Segmented<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="enb-field">
+      <div className="enb-label">{label}</div>
+      <div role="radiogroup" aria-label={label} className="enb-segmented">
+        {options.map(([v, text]) => (
+          <button key={String(v)} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TextSetting({ label, value, onChange, multiline, help }: { label: string; value: string; onChange: (v: string) => void; multiline?: boolean; help?: ReactNode }) {
+  const insertable = useInsertable(onChange);
+  return (
+    <Field label={label} help={help}>
+      {multiline ? (
+        <textarea className="enb-textarea" value={value} onChange={(e) => onChange(e.target.value)} {...insertable} />
+      ) : (
+        <input className="enb-input" value={value} onChange={(e) => onChange(e.target.value)} {...insertable} />
+      )}
+    </Field>
+  );
+}
+
+function UrlSetting({ label, value, onChange, optional }: { label: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
+  const bad = Boolean(value) && !isHttpUrl(value);
+  return (
+    <Field label={label} help={optional ? "Optional." : undefined} error={bad || (!optional && !value) ? "Enter a link starting with https://" : null}>
+      <input type="url" value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://" className="enb-input enb-mono" />
+    </Field>
+  );
+}
+
+/** Uploads an image and resolves to its public URL. */
+export type UploadImage = (file: File) => Promise<string>;
+
+const UPLOAD_HELP = "PNG, JPEG or GIF. Shown 536px wide.";
+
+function ImageSettings({ block, onChange, onUploadImage, onError, uploadHelp = UPLOAD_HELP }: { block: ImageBlock; onChange: Change; onUploadImage?: UploadImage; onError?: (error: unknown) => void; uploadHelp?: ReactNode }) {
+  const [uploading, setUploading] = useState(false);
+  return (
+    <>
+      {onUploadImage && (
+        <Field label="Image" help={uploadHelp}>
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/gif"
+            aria-label="Upload image"
+            disabled={uploading}
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              setUploading(true);
+              try {
+                onChange({ ...block, url: await onUploadImage(file) });
+              } catch (error) {
+                onError?.(error);
+              } finally {
+                setUploading(false);
+              }
+            }}
+            className="enb-input"
+          />
+        </Field>
+      )}
+      <UrlSetting label="Image URL" value={block.url} onChange={(url) => onChange({ ...block, url }, "image-url")} />
+      <TextSetting label="Alt text" value={block.alt ?? ""} onChange={(alt) => onChange({ ...block, alt }, "image-alt")} help="Describes the image for screen readers and when images are off." />
+      <UrlSetting label="Link" optional value={block.link ?? ""} onChange={(link) => onChange({ ...block, link: link || null }, "image-link")} />
+    </>
+  );
+}
+
+export type BlockSettingsProps = {
+  block: Block;
+  onChange: Change;
+  /** Enables the upload field on image blocks. */
+  onUploadImage?: UploadImage;
+  /** Called when an upload fails. */
+  onError?: (error: unknown) => void;
+  /** Help under the upload field, e.g. your size limit. */
+  uploadHelp?: ReactNode;
+};
+
+/** The settings form for one block. */
+export function BlockSettings(props: BlockSettingsProps) {
+  return <div className="enb-settings">{settingsFor(props)}</div>;
+}
+
+function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: BlockSettingsProps) {
+  switch (block.type) {
+    case "heading":
+      return (
+        <>
+          <TextSetting label="Text" multiline value={block.text} onChange={(text) => onChange({ ...block, text }, "s-text")} />
+          <Segmented label="Size" value={block.level ?? 1} options={[[1, "Large"], [2, "Small"]]} onChange={(level) => onChange({ ...block, level })} />
+        </>
+      );
+    case "text":
+      return <TextSetting label="Text" multiline value={block.text} onChange={(text) => onChange({ ...block, text }, "s-text")} />;
+    case "image":
+      return <ImageSettings block={block} onChange={onChange} onUploadImage={onUploadImage} onError={onError} uploadHelp={uploadHelp} />;
+    case "button":
+      return (
+        <>
+          <TextSetting label="Label" value={block.label} onChange={(label) => onChange({ ...block, label }, "s-label")} />
+          <UrlSetting label="Link" value={block.url} onChange={(url) => onChange({ ...block, url }, "s-url")} />
+          <div className="enb-field">
+            <div className="enb-label">Colour</div>
+            <div className="enb-swatches">
+              {BUTTON_COLORS.map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  aria-label={`${c.name}${block.color === c.value ? ", selected" : ""}`}
+                  aria-pressed={block.color === c.value}
+                  onClick={() => onChange({ ...block, color: c.value })}
+                  style={{ background: c.value }}
+                  className="enb-swatch"
+                />
+              ))}
+              <input
+                aria-label="Colour hex"
+                value={block.color ?? ""}
+                onChange={(e) => /^#[0-9a-fA-F]{0,6}$/.test(e.target.value) && onChange({ ...block, color: e.target.value }, "s-color")}
+                className="enb-input enb-mono"
+              />
+            </div>
+          </div>
+          <Segmented label="Alignment" value={block.align ?? "left"} options={[["left", "Left"], ["center", "Center"], ["full", "Full width"]]} onChange={(align) => onChange({ ...block, align })} />
+          <Field label={`Corner radius · ${block.radius ?? 6}px`}>
+            <input type="range" min={0} max={24} value={block.radius ?? 6} onChange={(e) => onChange({ ...block, radius: Number(e.target.value) }, "s-radius")} className="enb-range" />
+          </Field>
+        </>
+      );
+    case "columns":
+      return (
+        <>
+          {block.columns.map((col, i) => (
+            <fieldset key={i} className="enb-fieldset">
+              <legend className="enb-legend">Column {i + 1}</legend>
+              {(["heading", "text"] as const).map((k) => (
+                <TextSetting
+                  key={k}
+                  label={k === "heading" ? "Heading" : "Text"}
+                  multiline={k === "text"}
+                  value={col[k] ?? ""}
+                  onChange={(v) => onChange({ ...block, columns: block.columns.map((c, j) => (j === i ? { ...c, [k]: v } : c)) }, `s-col${i}${k}`)}
+                />
+              ))}
+            </fieldset>
+          ))}
+        </>
+      );
+    case "divider":
+      return <p className="enb-note">A thin line between sections. No settings.</p>;
+    case "spacer":
+      return (
+        <Field label={`Height · ${block.height ?? 24}px`}>
+          <input type="range" min={4} max={120} value={block.height ?? 24} onChange={(e) => onChange({ ...block, height: Number(e.target.value) }, "s-height")} className="enb-range" />
+        </Field>
+      );
+    case "footer":
+      return (
+        <>
+          <TextSetting label="Text" multiline value={block.text ?? ""} onChange={(text) => onChange({ ...block, text }, "s-ftext")} help="Why the contact gets this email." />
+          <TextSetting label="Postal address" value={block.address ?? ""} onChange={(address) => onChange({ ...block, address }, "s-addr")} help="Required by anti-spam laws in many countries." />
+          <p className="enb-note">The unsubscribe link is always added.</p>
+        </>
+      );
+  }
+}

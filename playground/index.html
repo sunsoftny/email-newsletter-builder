@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>email-newsletter-builder playground</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; }
+      .playground { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+      .playground header { display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-bottom: 1px solid #d1d9e0; }
+      .playground .enb-root { height: 100%; border: 0; }
+      .playground iframe { width: 100%; height: 100%; border: 0; background: #f4f4f6; }
+      .playground pre { margin: 0; padding: 16px; overflow: auto; white-space: pre-wrap; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,302 @@
+{
+  "cases": [
+    {
+      "name": "empty",
+      "blocks": [],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "starter",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "What's new this month",
+          "level": 1
+        },
+        {
+          "type": "text",
+          "text": "Hi {{first_name}}, here is a short update on what we shipped and what comes next."
+        },
+        {
+          "type": "button",
+          "label": "Read more",
+          "url": "https://acme.com/news",
+          "color": "#2a64e0",
+          "align": "left",
+          "radius": 6
+        },
+        {
+          "type": "footer",
+          "text": "You are receiving this because you subscribed.",
+          "address": ""
+        }
+      ],
+      "preview_text": "December news",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;\">December news</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<h1 style=\"margin:0px 0 12px 0;font-size:22px;line-height:30px;font-weight:600;color:#0e0e11;\">What&#x27;s new this month</h1>\n<p style=\"margin:0 0 16px 0;\">Hi {{first_name}}, here is a short update on what we shipped and what comes next.</p>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\" style=\"margin:8px 0 20px 0;\"><tr><td style=\"background:#2a64e0;border-radius:6px;\"><a href=\"https://acme.com/news\" style=\"display:inline-block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;text-align:center;\">Read more</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "What's new this month\n\nHi {{first_name}}, here is a short update on what we shipped and what comes next.\n\nRead more: https://acme.com/news\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "headings",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Large"
+        },
+        {
+          "type": "heading",
+          "text": "Small",
+          "level": 2
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<h1 style=\"margin:0px 0 12px 0;font-size:22px;line-height:30px;font-weight:600;color:#0e0e11;\">Large</h1>\n<h2 style=\"margin:8px 0 12px 0;font-size:17px;line-height:24px;font-weight:600;color:#0e0e11;\">Small</h2>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Large\n\nSmall\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "escaping",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "<script>alert(1)</script> & \"quotes\" 'single'"
+        },
+        {
+          "type": "text",
+          "text": "Line one\nLine two <b>bold?</b> {{first_name}}"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/a.png?x=1&y=2",
+          "alt": "A <cat> & \"dog\"",
+          "link": "https://acme.com/?q=a&b=c"
+        },
+        {
+          "type": "button",
+          "label": "Go <now> & then",
+          "url": "https://acme.com/?a=1&b=2"
+        }
+      ],
+      "preview_text": "Peek <here> & \"there\"",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;\">Peek &lt;here&gt; &amp; &quot;there&quot;</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<h1 style=\"margin:0px 0 12px 0;font-size:22px;line-height:30px;font-weight:600;color:#0e0e11;\">&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;quotes&quot; &#x27;single&#x27;</h1>\n<p style=\"margin:0 0 16px 0;\">Line one<br>Line two &lt;b&gt;bold?&lt;/b&gt; {{first_name}}</p>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0;\"><a href=\"https://acme.com/?q=a&amp;b=c\" style=\"display:block;\"><img src=\"https://acme.com/a.png?x=1&amp;y=2\" alt=\"A &lt;cat&gt; &amp; &quot;dog&quot;\" width=\"536\" style=\"display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;\"></a></td></tr></table>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\" style=\"margin:8px 0 20px 0;\"><tr><td style=\"background:#2a64e0;border-radius:6px;\"><a href=\"https://acme.com/?a=1&amp;b=2\" style=\"display:inline-block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;text-align:center;\">Go &lt;now&gt; &amp; then</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "<script>alert(1)</script> & \"quotes\" 'single'\n\nLine one\nLine two <b>bold?</b> {{first_name}}\n\nA <cat> & \"dog\": https://acme.com/?q=a&b=c\n\nGo <now> & then: https://acme.com/?a=1&b=2\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "images",
+      "blocks": [
+        {
+          "type": "image",
+          "url": "https://acme.com/a.png"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/b.png",
+          "alt": "Team photo",
+          "link": null
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/c.png",
+          "alt": "",
+          "link": "https://acme.com"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/d.png",
+          "alt": "Linked",
+          "link": "https://acme.com/d"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0;\"><img src=\"https://acme.com/a.png\" alt=\"\" width=\"536\" style=\"display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;\"></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0;\"><img src=\"https://acme.com/b.png\" alt=\"Team photo\" width=\"536\" style=\"display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;\"></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0;\"><a href=\"https://acme.com\" style=\"display:block;\"><img src=\"https://acme.com/c.png\" alt=\"\" width=\"536\" style=\"display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;\"></a></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0;\"><a href=\"https://acme.com/d\" style=\"display:block;\"><img src=\"https://acme.com/d.png\" alt=\"Linked\" width=\"536\" style=\"display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;\"></a></td></tr></table>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Team photo\n\nImage: https://acme.com\n\nLinked: https://acme.com/d\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 2
+    },
+    {
+      "name": "buttons",
+      "blocks": [
+        {
+          "type": "button",
+          "label": "Default",
+          "url": "https://a.com"
+        },
+        {
+          "type": "button",
+          "label": "Centre",
+          "url": "https://a.com",
+          "align": "center",
+          "color": "#ffffff",
+          "radius": 0
+        },
+        {
+          "type": "button",
+          "label": "Full",
+          "url": "https://a.com",
+          "align": "full",
+          "color": "#0e0e11",
+          "radius": 24
+        },
+        {
+          "type": "button",
+          "label": "Light",
+          "url": "https://a.com",
+          "color": "#d5ff78"
+        },
+        {
+          "type": "button",
+          "label": "Edge",
+          "url": "https://a.com",
+          "color": "#a0a0a0"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\" style=\"margin:8px 0 20px 0;\"><tr><td style=\"background:#2a64e0;border-radius:6px;\"><a href=\"https://a.com\" style=\"display:inline-block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;text-align:center;\">Default</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"center\" style=\"margin:8px 0 20px 0;\"><tr><td style=\"background:#ffffff;border-radius:0px;\"><a href=\"https://a.com\" style=\"display:inline-block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#0e0e11;text-decoration:none;text-align:center;\">Centre</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" align=\"left\" style=\"margin:8px 0 20px 0;\"><tr><td style=\"background:#0e0e11;border-radius:24px;\"><a href=\"https://a.com\" style=\"display:block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;text-align:center;\">Full</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\" style=\"margin:8px 0 20px 0;\"><tr><td style=\"background:#d5ff78;border-radius:6px;\"><a href=\"https://a.com\" style=\"display:inline-block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#0e0e11;text-decoration:none;text-align:center;\">Light</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\" style=\"margin:8px 0 20px 0;\"><tr><td style=\"background:#a0a0a0;border-radius:6px;\"><a href=\"https://a.com\" style=\"display:inline-block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;text-align:center;\">Edge</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Default: https://a.com\n\nCentre: https://a.com\n\nFull: https://a.com\n\nLight: https://a.com\n\nEdge: https://a.com\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "columns",
+      "blocks": [
+        {
+          "type": "columns",
+          "columns": [
+            {
+              "heading": "First",
+              "text": "A short line."
+            },
+            {
+              "heading": "Second",
+              "text": "Another\nline."
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "columns": [
+            {
+              "text": "Only text"
+            },
+            {
+              "heading": "Only heading"
+            }
+          ]
+        },
+        {
+          "type": "columns",
+          "columns": [
+            {},
+            {
+              "heading": "",
+              "text": ""
+            }
+          ]
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td valign=\"top\" width=\"50%\" style=\"padding:0 8px 0 0px;\"><p style=\"margin:0 0 6px 0;font-weight:600;color:#0e0e11;\">First</p><p style=\"margin:0;\">A short line.</p></td><td valign=\"top\" width=\"50%\" style=\"padding:0 0px 0 8px;\"><p style=\"margin:0 0 6px 0;font-weight:600;color:#0e0e11;\">Second</p><p style=\"margin:0;\">Another<br>line.</p></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td valign=\"top\" width=\"50%\" style=\"padding:0 8px 0 0px;\"><p style=\"margin:0;\">Only text</p></td><td valign=\"top\" width=\"50%\" style=\"padding:0 0px 0 8px;\"><p style=\"margin:0 0 6px 0;font-weight:600;color:#0e0e11;\">Only heading</p></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td valign=\"top\" width=\"50%\" style=\"padding:0 8px 0 0px;\"></td><td valign=\"top\" width=\"50%\" style=\"padding:0 0px 0 8px;\"></td></tr></table>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "First\nA short line.\n\nSecond\nAnother\nline.\n\nOnly text\n\nOnly heading\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "divider-spacer",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Above"
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "spacer",
+          "height": 4
+        },
+        {
+          "type": "spacer",
+          "height": 120
+        },
+        {
+          "type": "text",
+          "text": "Below"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<p style=\"margin:0 0 16px 0;\">Above</p>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0 24px 0;\"><tr><td style=\"border-top:1px solid #e4e4e7;font-size:0;line-height:0;\">&nbsp;</td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"height:24px;font-size:0;line-height:0;\">&nbsp;</td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"height:4px;font-size:0;line-height:0;\">&nbsp;</td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"height:120px;font-size:0;line-height:0;\">&nbsp;</td></tr></table>\n<p style=\"margin:0 0 16px 0;\">Below</p>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Above\n\n---\n\nBelow\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "footer-address",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Body"
+        },
+        {
+          "type": "footer",
+          "text": "Why you get this",
+          "address": "1 Main St\nSpringfield"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<p style=\"margin:0 0 16px 0;\">Body</p>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nWhy you get this<br>1 Main St<br>Springfield<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Body\n\nWhy you get this\n1 Main St\nSpringfield\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "footer-empty-text",
+      "blocks": [
+        {
+          "type": "footer",
+          "text": "",
+          "address": ""
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "footer-first",
+      "blocks": [
+        {
+          "type": "footer",
+          "text": "Footer placed first"
+        },
+        {
+          "type": "text",
+          "text": "Then text"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<p style=\"margin:0 0 16px 0;\">Then text</p>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nFooter placed first<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Then text\n\nFooter placed first\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "unicode",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Café ☕ — naïve “quotes” 日本語"
+        },
+        {
+          "type": "text",
+          "text": "Emoji 🎉 and tabs\tinside"
+        }
+      ],
+      "preview_text": "Prévisualisation ✓",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;\">Prévisualisation ✓</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<h1 style=\"margin:0px 0 12px 0;font-size:22px;line-height:30px;font-weight:600;color:#0e0e11;\">Café ☕ — naïve “quotes” 日本語</h1>\n<p style=\"margin:0 0 16px 0;\">Emoji 🎉 and tabs\tinside</p>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Café ☕ — naïve “quotes” 日本語\n\nEmoji 🎉 and tabs\tinside\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    }
+  ]
+}

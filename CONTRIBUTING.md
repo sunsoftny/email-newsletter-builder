@@ -1,45 +1,50 @@
-# Contributing to Email Newsletter Builder
+# Contributing
 
-Thank you for your interest in contributing! We welcome contributions from the community to help make this the best email builder for React.
+Thank you for helping. Bug reports, ideas and pull requests are all welcome.
 
-## 🛠️ Development Setup
+## Setup
 
-1.  **Fork and Clone** the repository.
-2.  **Install Dependencies**:
-    ```bash
-    npm install
-    ```
-3.  **Start the Dev Server**:
-    ```bash
-    npm run dev
-    ```
-    This will launch the test environment at `http://localhost:3000`.
+```bash
+npm install
+npm run dev        # the playground: editor, HTML preview, text and JSON
+```
 
-## 🐛 Reporting Bugs
+Before opening a pull request, all three must pass (CI runs them):
 
-Please use the [GitHub Issues](https://github.com/sunsoftny/email-newsletter-builder/issues) tab to report bugs. Include:
-- Steps to reproduce
-- Expected behavior vs. actual behavior
-- Screenshots (if applicable)
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
-## 💡 Feature Requests
+## How the code is laid out
 
-Have an idea? Open a new Issue and tag it as `enhancement`. We love hearing about new use cases!
+| Path | What it is |
+|---|---|
+| `src/blocks.ts` | The block types, defaults and validation |
+| `src/render.ts` | Blocks to email HTML and plain text |
+| `src/editor/` | The React editor: canvas, palette, settings, drag and drop, the `useBlockEditor` hook |
+| `src/styles.css` | All editor styles, themed with `--enb-*` variables |
+| `fixtures/` | Reference output and the field list, shared with other renderers |
+| `test/` | Vitest and Testing Library |
+| `playground/` | The `npm run dev` page |
 
-## 📥 Pull Requests
+## Rules for changes
 
-1.  Create a new branch for your feature or fix: `git checkout -b feature/amazing-feature`.
-2.  Commit your changes with clear messages.
-3.  Push to your fork and open a Pull Request against `main`.
-4.  Ensure your code follows the existing style (we use ESLint).
+- **The HTML must stay email-safe.** Tables for layout, inline styles, no scripts, no `<style>`, no classes, every piece of text escaped. `test/render.test.ts` checks this.
+- **A change to the output is a change to `fixtures/render.json`.** Other renderers (Sendfern's Python server, for one) test against it, so say in the pull request when the output changes. A new block type also goes into `BLOCK_FIELDS` and `fixtures/schema.json`.
+- **No network requests and no backend assumptions.** Upload, save and send stay callbacks.
+- **Keep it accessible.** Every control has a label, the canvas works from the keyboard, and drag and drop has screen reader announcements.
+- **Dependencies:** explain in the pull request why a new one is needed.
 
-## 🤖 AI Development
+## Releases
 
-If you are working on the AI modules:
-- The `src/lib/types.ts` file defines the `AiFeatures` interface.
-- Mock implementations for development are located in `src/lib/mock-ai.ts`.
-- Ensure any new AI props are backend-agnostic (use callbacks, not direct API calls).
+Versions follow semantic versioning. A new block type or option is a minor release; a change that breaks stored blocks or the component API is a major one. Each release has an entry in `CHANGELOG.md`.
 
-## 📜 License
+## Reporting bugs
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
+Open an issue with the steps, what you expected and what happened. For rendering bugs, include the blocks JSON and the email client.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the MIT License.

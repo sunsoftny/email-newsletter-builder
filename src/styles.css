@@ -1,0 +1,329 @@
+/*
+ * email-newsletter-builder styles.
+ *
+ * Two kinds of colour live here:
+ * - The editor around the email (palette, settings, toolbars) uses the
+ *   --enb-* variables below. Set them on any ancestor to match your app.
+ * - The email itself (the canvas) uses fixed colours, because it shows what
+ *   recipients will see.
+ */
+:where(.enb-root, .enb-scope) {
+  --enb-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --enb-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --enb-text: #1f2328;
+  --enb-text-muted: #59636e;
+  --enb-text-faint: #6e7781;
+  --enb-bg: #ffffff;
+  --enb-bg-subtle: #f6f8fa;
+  --enb-bg-muted: #eef1f4;
+  --enb-border: #d1d9e0;
+  --enb-border-strong: #b7c0c9;
+  --enb-accent: #1d7f53;
+  --enb-accent-bg: rgba(29, 127, 83, 0.12);
+  --enb-danger: #c0262d;
+  --enb-info: #315ca0;
+  --enb-info-bg: rgba(49, 92, 160, 0.08);
+  --enb-radius: 6px;
+  --enb-small: 13px;
+  --enb-caption: 12px;
+}
+
+.enb-root *,
+.enb-scope * {
+  box-sizing: border-box;
+}
+
+/* -- shared editor controls ------------------------------------------------ */
+
+.enb-field { display: flex; flex-direction: column; gap: 6px; }
+.enb-label { font-size: var(--enb-small); line-height: 18px; font-weight: 500; color: var(--enb-text); }
+.enb-help { margin: 0; font-size: var(--enb-small); line-height: 18px; color: var(--enb-text-muted); }
+.enb-error { margin: 0; font-size: var(--enb-small); line-height: 18px; color: var(--enb-danger); }
+.enb-note { margin: 0; font-size: var(--enb-small); line-height: 18px; color: var(--enb-text-muted); }
+
+.enb-input,
+.enb-textarea {
+  width: 100%;
+  border: 1px solid var(--enb-border-strong);
+  border-radius: var(--enb-radius);
+  background: var(--enb-bg);
+  color: var(--enb-text);
+  font: inherit;
+  font-size: var(--enb-small);
+  padding: 0 12px;
+}
+.enb-input { height: 36px; }
+.enb-input[type="file"] { padding: 4px 12px; height: auto; }
+.enb-textarea { min-height: 80px; padding: 8px 12px; resize: vertical; }
+.enb-input:focus-visible,
+.enb-textarea:focus-visible {
+  outline: none;
+  border-color: var(--enb-accent);
+  box-shadow: 0 0 0 3px var(--enb-accent-bg);
+}
+.enb-input[aria-invalid="true"] { border-color: var(--enb-danger); }
+.enb-input:disabled { opacity: 0.6; }
+.enb-mono { font-family: var(--enb-font-mono); }
+
+.enb-segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border: 1px solid var(--enb-border);
+  border-radius: var(--enb-radius);
+  overflow: hidden;
+}
+.enb-segmented > button {
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: var(--enb-small);
+  color: var(--enb-text-muted);
+  cursor: pointer;
+}
+.enb-segmented > button[aria-checked="true"] { background: var(--enb-bg-muted); color: var(--enb-text); }
+
+.enb-swatches { display: flex; align-items: center; gap: 8px; }
+.enb-swatch {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--enb-border-strong);
+  border-radius: var(--enb-radius);
+  cursor: pointer;
+}
+.enb-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--enb-bg), 0 0 0 4px var(--enb-accent); }
+.enb-swatches .enb-input { width: 96px; }
+.enb-range { accent-color: var(--enb-accent); }
+
+.enb-settings { display: flex; flex-direction: column; gap: 16px; color: var(--enb-text); }
+.enb-fieldset { display: flex; flex-direction: column; gap: 12px; border: 0; padding: 0; margin: 0; }
+.enb-legend { margin-bottom: 8px; padding: 0; font-size: var(--enb-caption); color: var(--enb-text-muted); }
+
+/* -- palette and variables --------------------------------------------------- */
+
+.enb-palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.enb-palette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid var(--enb-border);
+  background: var(--enb-bg-subtle);
+  color: var(--enb-text);
+  font: inherit;
+  font-size: var(--enb-small);
+  cursor: pointer;
+  touch-action: none;
+}
+.enb-palette-item:hover { border-color: var(--enb-accent); color: var(--enb-accent); }
+.enb-palette-item[data-dragging] { opacity: 0.5; }
+.enb-palette-item svg { width: 16px; height: 16px; color: var(--enb-text-muted); }
+.enb-drag-overlay {
+  border: 1px solid var(--enb-accent);
+  border-radius: var(--enb-radius);
+  background: var(--enb-bg);
+  padding: 8px 12px;
+  font-size: var(--enb-small);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.enb-variables { display: flex; flex-wrap: wrap; gap: 6px; }
+.enb-variable {
+  border: 1px solid color-mix(in srgb, var(--enb-info) 40%, transparent);
+  background: var(--enb-info-bg);
+  color: var(--enb-info);
+  padding: 4px 8px;
+  font-family: var(--enb-font-mono);
+  font-size: var(--enb-caption);
+  cursor: pointer;
+}
+.enb-variable:hover { border-color: var(--enb-info); }
+.enb-variable:disabled { opacity: 0.6; cursor: default; }
+
+/* -- the email canvas (fixed email colours) ----------------------------------- */
+
+.enb-canvas-wrap { display: flex; flex-direction: column; gap: 12px; }
+.enb-canvas {
+  overflow: hidden;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #33343a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.enb-canvas-body { display: flex; flex-direction: column; gap: 4px; padding: 28px 32px; }
+.enb-canvas-empty { margin: 0; padding: 32px 0; text-align: center; font-size: 13px; color: #6c6d77; }
+.enb-canvas-footer { background: #f4f4f6; padding: 16px 32px; }
+.enb-standard-footer { margin: 0; text-align: center; font-size: 12px; color: #6c6d77; }
+.enb-standard-footer small { display: block; font-size: 11px; }
+.enb-underline { text-decoration: underline; }
+
+.enb-block {
+  position: relative;
+  margin: 0 -12px;
+  border: 1px solid transparent;
+  padding: 8px 12px;
+  outline: none;
+}
+.enb-block:hover { border-color: #b9e4cd; }
+.enb-block[data-selected] { border-color: #1d7f53; }
+.enb-block[data-dragging] { z-index: 10; background: #ffffff; opacity: 0.8; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); }
+.enb-block[data-drop="before"]::before,
+.enb-block[data-drop="after"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #1d7f53;
+}
+.enb-block[data-drop="before"]::before { top: -4px; }
+.enb-block[data-drop="after"]::after { bottom: -4px; }
+
+.enb-grip {
+  position: absolute;
+  top: 8px;
+  left: -20px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 24px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #8e8f98;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+}
+.enb-grip:hover { background: #f1f1f4; color: #33343a; }
+.enb-grip:active { cursor: grabbing; }
+.enb-block:hover .enb-grip,
+.enb-block[data-selected] .enb-grip { opacity: 1; }
+.enb-grip svg,
+.enb-tool svg { width: 14px; height: 14px; }
+
+.enb-block-label {
+  position: absolute;
+  top: -11px;
+  left: 8px;
+  background: #1d7f53;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.enb-block-tools { position: absolute; top: -14px; right: 8px; display: flex; gap: 4px; }
+.enb-tool {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d0d0d6;
+  background: #ffffff;
+  color: #33343a;
+  cursor: pointer;
+}
+.enb-tool:hover { background: #f4f4f6; }
+.enb-tool:disabled { opacity: 0.4; cursor: default; }
+.enb-tool[data-danger] { color: #c0262d; }
+.enb-tool[data-danger]:hover { background: #fdeaea; }
+
+.enb-inline {
+  display: block;
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  field-sizing: content;
+}
+.enb-inline:focus-visible { outline: none; }
+
+.enb-image { display: block; width: 100%; height: auto; border-radius: 6px; }
+.enb-image-empty {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  border: 1px dashed #b8b9c2;
+  border-radius: 6px;
+  background: #eef1f7;
+  font-size: 13px;
+  color: #5f6068;
+}
+.enb-button-preview { padding: 11px 20px; font-size: 15px; font-weight: 600; text-align: center; }
+.enb-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.enb-column { display: flex; flex-direction: column; gap: 6px; }
+.enb-divider { border-top: 1px solid #e4e4e7; }
+.enb-spacer { background: repeating-linear-gradient(45deg, transparent, transparent 6px, #f1f1f4 6px, #f1f1f4 12px); }
+.enb-footer-preview { text-align: center; font-size: 12px; line-height: 18px; color: #6c6d77; }
+
+.enb-add-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 0;
+  border: 1px dashed var(--enb-border-strong);
+  background: var(--enb-bg);
+  color: var(--enb-text-muted);
+  font: inherit;
+  font-size: var(--enb-small);
+  cursor: pointer;
+}
+.enb-add-block:hover { border-color: var(--enb-accent); color: var(--enb-accent); }
+.enb-add-block svg { width: 16px; height: 16px; }
+
+/* -- the all-in-one NewsletterEditor layout ------------------------------------ */
+
+.enb-root {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 280px;
+  min-height: 560px;
+  font-family: var(--enb-font);
+  color: var(--enb-text);
+  background: var(--enb-bg);
+  border: 1px solid var(--enb-border);
+}
+.enb-panel { display: flex; flex-direction: column; gap: 16px; padding: 16px; overflow-y: auto; background: var(--enb-bg); }
+.enb-panel-left { border-right: 1px solid var(--enb-border); }
+.enb-panel-right { border-left: 1px solid var(--enb-border); }
+.enb-panel-title {
+  margin: 0;
+  font-family: var(--enb-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--enb-text-muted);
+}
+.enb-stage { min-width: 0; overflow-y: auto; padding: 32px 24px; background: var(--enb-bg-subtle); }
+.enb-stage > * { max-width: 600px; margin: 0 auto; }
+.enb-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.enb-toolbar button {
+  border: 1px solid var(--enb-border);
+  border-radius: var(--enb-radius);
+  background: var(--enb-bg);
+  color: var(--enb-text);
+  padding: 4px 10px;
+  font: inherit;
+  font-size: var(--enb-small);
+  cursor: pointer;
+}
+.enb-toolbar button:disabled { opacity: 0.5; cursor: default; }
+.enb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

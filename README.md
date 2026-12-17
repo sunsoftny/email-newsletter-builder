@@ -1,217 +1,166 @@
-# Email Newsletter Builder
+# email-newsletter-builder
 
-![Email Newsletter Builder Banner](https://placehold.co/1200x400/2563eb/ffffff?text=Email+Newsletter+Builder)
+A block-based newsletter editor for React, and a renderer that turns the blocks into email HTML that works in Gmail, Outlook and Apple Mail.
 
-A professional, drag-and-drop email newsletter builder for React and Next.js applications. Built with Tailwind CSS, Redux Toolkit, and React DnD.
+- **Blocks, not free-form HTML.** A newsletter is a list of blocks (heading, text, image, button, two columns, divider, spacer, footer), stored as plain JSON.
+- **Email-safe output.** `renderHtml` builds a 600px table layout with inline styles only: no scripts, no `<style>`, no classes. Every piece of text is escaped.
+- **Drag and drop, keyboard and undo.** Drag blocks from the palette or reorder them by their grip. Arrow keys, Alt+arrows, Delete and Ctrl/Cmd+Z work too.
+- **Personalisation.** `{{first_name}}`, `{{email}}` and other variables pass through the renderer untouched, for your sending service to fill in per contact.
+- **Bring your own backend.** Image upload, saving and sending are callbacks; the package makes no network requests.
+- **Renders anywhere.** The renderer has no React dependency and runs in Node, edge runtimes and the browser.
 
-[![NPM Version](https://img.shields.io/npm/v/email-newsletter-builder)](https://www.npmjs.com/package/email-newsletter-builder)
-[![License](https://img.shields.io/npm/l/email-newsletter-builder)](https://github.com/sunsoftny/email-newsletter-builder/blob/main/LICENSE)
-[![GitHub](https://img.shields.io/github/stars/sunsoftny/email-newsletter-builder?style=social)](https://github.com/sunsoftny/email-newsletter-builder)
+It is the editor behind [Sendfern](https://sendfern.com)'s newsletters.
 
-## 🚀 [Live Demo](https://email-newsletter-builder.vercel.app/)
+> Version 2 is a rewrite. Version 1 (a different, Redux-based editor) lives on the [`v1` branch](https://github.com/sunsoftny/email-newsletter-builder/tree/v1) and stays installable as `email-newsletter-builder@1`.
 
-## Features
-
-- 🎨 **Drag & Drop Interface**: Intuitive WYSIWYG editor.
-- 📱 **Responsive Output**: Generates HTML optimized for email clients.
-- 🧩 **Modular Components**: Text, Image, Button, Product, Video, Countdown, Divider, Spacer, HTML, and Social blocks.
-- 🏗️ **Advanced Features**: Custom HTML block and dynamic Merge Tags for personalization.
-- 💅 **Professional UI**: Built with a clean, modern aesthetic using Tailwind CSS.
-- 💾 **State Managment**: Powered by Redux Toolkit for robust undo/redo and persistence.
-- 🔌 **Backend Agnostic**: Easily integrate with any backend (Node, PHP, Python, etc.).
-
-## Installation
-
-Install the package via npm:
+## Install
 
 ```bash
 npm install email-newsletter-builder
 ```
 
-You also need peer dependencies if not already installed:
+React 18.2 or later is required.
 
-```bash
-npm install react react-dom @reduxjs/toolkit react-redux react-dnd react-dnd-html5-backend lucide-react tailwind-merge clsx
-```
-
-## Quick Start
-
-### 1. Import Styles
-Import the CSS globally in your application (e.g., in `_app.tsx`, `layout.tsx`, or `main.tsx`).
+## Quick start
 
 ```tsx
-import 'email-newsletter-builder/dist/index.css';
-```
+"use client";
 
-### Loading Saved Templates
+import { useState } from "react";
+import { NewsletterEditor, renderHtml, renderText, STARTER, type Block } from "email-newsletter-builder";
+import "email-newsletter-builder/styles.css";
 
-You can preload a template by passing the `initialState` prop. This is perfect for loading data from an API or database.
-
-```tsx
-import { useState, useEffect } from 'react';
-import { EmailEditor } from 'email-newsletter-builder';
-
-const MyEditorPage = ({ templateId }) => {
-  const [initialData, setInitialData] = useState(null);
-
-  useEffect(() => {
-    // Fetch your template JSON from your API
-    fetch(`/api/templates/${templateId}`)
-      .then(res => res.json())
-      .then(data => setInitialData(data.content));
-  }, [templateId]);
-
-  if (!initialData) return <div>Loading...</div>;
+export function NewsletterPage() {
+  const [blocks, setBlocks] = useState<Block[]>(STARTER);
 
   return (
-    <EmailEditor
-      initialState={initialData}
-      onSave={async (data) => {
-        console.log('Saving updated template:', data);
-      }}
-    />
-  );
-};
-```
-
-### Customizing the Editor
-Use the `EmailEditor` component in your page.
-
-```tsx
-import { EmailEditor } from 'email-newsletter-builder';
-
-export default function Page() {
-  return (
-    <div style={{ height: '100vh', width: '100vw' }}>
-      <EmailEditor />
+    <div style={{ height: 720 }}>
+      <NewsletterEditor
+        defaultValue={blocks}
+        onChange={setBlocks}
+        onUploadImage={async (file) => {
+          const body = new FormData();
+          body.append("file", file);
+          const res = await fetch("/api/images", { method: "POST", body });
+          return (await res.json()).url; // a public https URL
+        }}
+      />
+      <button onClick={() => save({ blocks, html: renderHtml(blocks, "Preview text"), text: renderText(blocks) })}>
+        Save
+      </button>
     </div>
   );
 }
 ```
 
-## Integrating with a Backend
+Store the blocks. Render the HTML when you send, or when you save, as you prefer.
 
-The editor is designed to be backend-agnostic. It provides callback props for all major actions (Save, Load, Upload Image, Send Test Email).
+## Rendering on a server
 
-For a detailed walkthrough on connecting AWS S3, Supabase, Resend, or SendGrid, please read the **[Integration Guide](INTEGRATION_GUIDE.md)**.
+`email-newsletter-builder/render` has the model, validation and renderer without React:
 
-For integrating with **Django, PHP, or Laravel**, see the [Non-React Integration](INTEGRATION_GUIDE.md#4-integration-with-non-react-backends-django-php-laravel-etc) section.
+```ts
+import { renderHtml, renderText, validateBlocks } from "email-newsletter-builder/render";
 
-### Props API
+const problem = validateBlocks(body.blocks);
+if (problem) return error(400, `blocks[${problem.index}].${problem.field}: ${problem.message}`);
+
+const html = renderHtml(body.blocks, body.previewText);
+const text = renderText(body.blocks);
+```
+
+Always validate blocks that come from a browser before rendering them.
+
+The HTML contains `{{unsubscribe_url}}` in its footer, plus any variables the author typed. Replace them per recipient, escaping the values you insert.
+
+## Blocks
+
+| Type | Fields |
+|---|---|
+| `heading` | `text` (required, up to 200 characters), `level` (1 or 2) |
+| `text` | `text` (required, up to 5,000) |
+| `image` | `url` (required, http or https), `alt`, `link` (URL or `null`) |
+| `button` | `label` (required, up to 100), `url` (required), `color` (`#rrggbb`), `align` (`left`, `center` or `full`), `radius` (0 to 24) |
+| `columns` | `columns`: exactly two `{ heading?, text? }` |
+| `divider` | none |
+| `spacer` | `height` (4 to 120) |
+| `footer` | `text`, `address`. The unsubscribe link is always added; without a footer block a standard one is used |
+
+A newsletter has at most 60 blocks. Line breaks in text are kept.
+
+## Building your own layout
+
+`NewsletterEditor` is the whole editor in one component. To lay it out yourself (your own panels, your own form controls around it), compose the parts:
 
 ```tsx
-<EmailEditor
-  // Save the JSON state to your DB
-  onSave={async (data) => await saveToDb(data)}
-  
-  // Load templates from your DB
-  onLoad={async () => await fetchTemplates()}
-  
-  // Handle image uploads (S3/Supabase)
-  onUploadImage={async (file) => await uploadToS3(file)}
-  
-  // Handle test emails (Resend/SendGrid)
-  onSendTestEmail={async (email, html) => await sendTest(email, html)}
+import {
+  BlockSettings, BuilderDnd, Canvas, InsertProvider, Palette, Variables, useBlockEditor,
+} from "email-newsletter-builder";
 
-  // [NEW] AI Features (Optional)
-  aiFeatures={{
-      onTextConnect: async (mode, context, prompt) => { 
-        // Call your AI text API (OpenAI/Anthropic)
-        return "Generated text..."; 
-      },
-      onImageConnect: async (prompt) => {
-        // Call your image generation API (DALL-E/Midjourney)
-        return "https://image.url";
-      },
-      onLayoutConnect: async (prompt) => {
-        // Call your AI layout generator
-        return editorState;
-      },
-      onAnalyzeConnect: async (data, html) => {
-        // Call your analysis API
-        return { subjectLines: ["Suggesion 1"], spamScore: 0.5 };
-      }
-  }}
-/>
+function MyEditor({ initial, onChange }) {
+  const editor = useBlockEditor({ initial, onChange, notify: (message) => toast(message) });
+  return (
+    <BuilderDnd blocks={editor.blocks} onDropNew={editor.insertBlock} onReorder={editor.reorder}>
+      <Palette onInsert={(type) => editor.insertBlock(type)} />
+      <Variables />
+      <Canvas
+        blocks={editor.blocks}
+        selected={editor.selected}
+        onSelect={editor.setSelected}
+        onChange={editor.updateBlock}
+        onMove={editor.moveBlock}
+        onDelete={editor.deleteBlock}
+        onKeyDown={editor.onCanvasKey}
+        firstName="Jane"
+      />
+      {editor.selectedBlock && (
+        <BlockSettings block={editor.selectedBlock} onChange={(b, merge) => editor.updateBlock(editor.selected!, b, merge)} />
+      )}
+    </BuilderDnd>
+  );
+}
+
+// Wrap it once so the variable buttons know where to insert:
+<InsertProvider><MyEditor initial={blocks} onChange={setBlocks} /></InsertProvider>
 ```
 
-### 🤖 Native OpenAI Integration
-The builder now comes with a reference implementation for OpenAI (`src/app/api/email-templates/ai/...`).
+`useInsertable(onChange)` makes your own inputs (a subject line, say) targets for the variable buttons too.
 
-1.  **AI Text Assistant**: Rewrite, fix grammar, or expand text directly in the Properties Panel.
-2.  **AI Image Generation**: Generate images with DALL-E 3 from prompts within any image input.
-3.  **Magic Layout Generator**: Build entire newsletters from a single text description using GPT-4o.
-4.  **Smart Subject Line Optimizer**: Analyze content and suggest optimized subject lines.
+## Theming
 
-To use the "Magic Build" features, simply add your `OPENAI_API_KEY` to `.env`.
+The editor around the email uses CSS variables. Set them on any ancestor:
 
-### 🎨 Logic & UX Enhancements
-- **CTA over Image**: Support for background images on Sections, allowing text/buttons to be placed on top.
-- **Smart Drag & Drop**: Visual guides, hover labels ("Text", "Button"), and quick "Add Section" buttons between elements.
-- **Media Gallery**: Integrated media picker for background images.
-
-## 📊 Data Structure
-
-The editor persists its state as a JSON object (`EditorState`). You can programmatically generate or manipulate this JSON to create dynamic templates.
-
-### Schema Overview
-
-```typescript
-interface EditorState {
-  canvasSettings: {
-    width: number;           // e.g. 600
-    backgroundColor: string; // e.g. "#ffffff"
-    fontFamily: string;      // e.g. "Open Sans"
-    // ...
-  };
-  elements: EditorElement[]; // Ordered list of content blocks
+```css
+.my-app {
+  --enb-font: "Inter", sans-serif;
+  --enb-text: #1f2328;
+  --enb-text-muted: #59636e;
+  --enb-bg: #ffffff;
+  --enb-bg-subtle: #f6f8fa;
+  --enb-border: #d1d9e0;
+  --enb-accent: #1d7f53;
+  --enb-radius: 6px;
 }
 ```
 
-### Element Structure
+The full list is at the top of [`src/styles.css`](src/styles.css). The email itself keeps fixed colours, because it shows what recipients see.
 
-Each block in the `elements` array follows this pattern:
+## Other renderers
 
-```json
-{
-  "id": "unique-uuid-v4",
-  "type": "text", // or 'image', 'button', 'columns', etc.
-  "content": {
-    "text": "<p>Hello World</p>",
-    "url": "https://...",
-    "imageUrl": "..."
-  },
-  "style": {
-    "padding": "20px",
-    "backgroundColor": "transparent",
-    "textAlign": "left"
-  }
-}
-```
-
-## Exporting HTML
-
-The library includes a utility to generate email-ready HTML from the editor state.
-
-```typescript
-import { generateHtml } from 'email-newsletter-builder';
-
-// Assuming you have access to the editor state (e.g., via a custom save handler)
-const html = generateHtml(editorState);
-console.log(html);
-```
+[`fixtures/render.json`](fixtures/render.json) lists blocks with the exact HTML and text they must produce, and [`fixtures/schema.json`](fixtures/schema.json) lists every block type and field. A renderer in another language can test against both; Sendfern's Python server does.
 
 ## Development
 
-If you want to run this project locally to contribute:
-
 ```bash
-git clone git@github.com:sunsoftny/email-newsletter-builder.git
-cd email-newsletter-builder
 npm install
-npm run dev
+npm run dev        # playground at http://localhost:5173
+npm test
+npm run typecheck
+npm run build
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT © [Sunsoft NY](https://github.com/sunsoftny)
+MIT

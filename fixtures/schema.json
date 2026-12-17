@@ -1,0 +1,35 @@
+{
+  "max_blocks": 60,
+  "blocks": {
+    "heading": {
+      "text": true,
+      "level": false
+    },
+    "text": {
+      "text": true
+    },
+    "image": {
+      "url": true,
+      "alt": false,
+      "link": false
+    },
+    "button": {
+      "label": true,
+      "url": true,
+      "color": false,
+      "align": false,
+      "radius": false
+    },
+    "columns": {
+      "columns": true
+    },
+    "divider": {},
+    "spacer": {
+      "height": false
+    },
+    "footer": {
+      "text": false,
+      "address": false
+    }
+  }
+}

@@ -1,0 +1,50 @@
+// A local page for working on the editor: `npm run dev`.
+import { StrictMode, useState } from "react";
+import { createRoot } from "react-dom/client";
+
+import "../src/styles.css";
+import { NewsletterEditor, renderHtml, renderText, STARTER, type Block } from "../src";
+
+const views = ["Editor", "HTML preview", "HTML source", "Text", "JSON"] as const;
+
+function Playground() {
+  const [blocks, setBlocks] = useState<Block[]>(STARTER);
+  const [view, setView] = useState<(typeof views)[number]>("Editor");
+  return (
+    <div className="playground">
+      <header>
+        <strong>email-newsletter-builder</strong>
+        {views.map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+            {v}
+          </button>
+        ))}
+      </header>
+      {/* The editor stays mounted so its undo history survives switching views. */}
+      <div hidden={view !== "Editor"} style={{ minHeight: 0 }}>
+        <NewsletterEditor
+          defaultValue={blocks}
+          onChange={setBlocks}
+          // Images are read as data URLs here; a real app uploads them and returns a public URL.
+          onUploadImage={(file) =>
+            new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result));
+              reader.readAsDataURL(file);
+            })
+          }
+        />
+      </div>
+      {view === "HTML preview" && <iframe title="Email preview" srcDoc={renderHtml(blocks, "Preview text")} />}
+      {view === "HTML source" && <pre>{renderHtml(blocks, "Preview text")}</pre>}
+      {view === "Text" && <pre>{renderText(blocks)}</pre>}
+      {view === "JSON" && <pre>{JSON.stringify(blocks, null, 2)}</pre>}
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <Playground />
+  </StrictMode>,
+);
