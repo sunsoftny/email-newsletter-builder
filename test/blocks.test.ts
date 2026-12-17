@@ -18,6 +18,11 @@ describe("validateBlocks", () => {
     expect(error([{ type: "columns", columns: [{ text: "a" }] }])).toMatchObject({ field: "columns", message: "Must be exactly 2 columns." });
     expect(error([{ type: "columns", columns: [{ x: 1 }, {}] }])).toMatchObject({ message: "Each column has only 'heading' and 'text'." });
     expect(error([{ type: "heading", text: "x", level: 3 }])).toMatchObject({ field: "level" });
+    expect(error([{ type: "image", url: "https://a.io/x.png", width: 160, align: "left" }])).toBeNull();
+    expect(error([{ type: "image", url: "https://a.io/x.png", width: 79 }])).toMatchObject({ field: "width", message: "Must be a whole number from 80 to 536." });
+    expect(error([{ type: "image", url: "https://a.io/x.png", width: 537 }])).toMatchObject({ field: "width" });
+    expect(error([{ type: "image", url: "https://a.io/x.png", width: 100.5 }])).toMatchObject({ field: "width" });
+    expect(error([{ type: "image", url: "https://a.io/x.png", align: "right" }])).toMatchObject({ field: "align", message: "Must be left or center." });
     expect(error([{ type: "heading" }])).toMatchObject({ field: "text", message: "This field is required." });
     expect(error([{ type: "heading", text: "x".repeat(201) }])).toMatchObject({ message: "At most 200 characters." });
     expect(error(Array(MAX_BLOCKS + 1).fill({ type: "divider" }))).toEqual({ message: "At most 60 blocks." });

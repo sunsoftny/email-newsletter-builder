@@ -1,30 +1,45 @@
 "use client";
 
-// Variable insertion: a variable goes in at the cursor of the text field or
-// text block focused last.
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+// Variable insertion and inline formatting: a variable goes in at the cursor
+// of the text field or text block focused last, and the formatting buttons
+// wrap that field's selection.
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+
+import { applyFormat, shortcut, type FormatKind } from "./format";
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
-/** Where the next variable goes: a text field, or the code editor (CodeMirror). */
-export type InsertTarget = { insert: (text: string) => void; connected: () => boolean };
+/** Where the next variable goes: a text field, or the code editor (CodeMirror). Only fields that allow it can be formatted. */
+export type InsertTarget = { insert: (text: string) => void; connected: () => boolean; format?: (kind: FormatKind) => void };
 
-function fieldTarget(el: Field, set: (value: string) => void): InsertTarget {
+/** Replaces the field's text, then selects start..end once React has re-rendered it. */
+function replace(el: Field, set: (value: string) => void, value: string, start: number, end: number) {
+  set(value);
+  requestAnimationFrame(() => {
+    el.focus();
+    el.setSelectionRange(start, end);
+  });
+}
+
+function fieldTarget(el: Field, set: (value: string) => void, formattable: boolean): InsertTarget {
+  const selection = () => [el.selectionStart ?? el.value.length, el.selectionEnd ?? el.value.length] as const;
   return {
     connected: () => el.isConnected,
     insert: (text) => {
-      const start = el.selectionStart ?? el.value.length;
-      const end = el.selectionEnd ?? el.value.length;
-      set(el.value.slice(0, start) + text + el.value.slice(end));
+      const [start, end] = selection();
       const caret = start + text.length;
-      requestAnimationFrame(() => {
-        el.focus();
-        el.setSelectionRange(caret, caret);
-      });
+      replace(el, set, el.value.slice(0, start) + text + el.value.slice(end), caret, caret);
     },
+    format: formattable
+      ? (kind) => {
+          const f = applyFormat(el.value, ...selection(), kind);
+          replace(el, set, f.value, f.start, f.end);
+        }
+      : undefined,
   };
 }
 
-const Ctx = createContext<{ register: (t: InsertTarget) => void; insert: (text: string) => void; ready: boolean } | null>(null);
+type Context = { register: (t: InsertTarget) => void; insert: (text: string) => void; format: (kind: FormatKind) => void; ready: boolean };
+const Ctx = createContext<Context | null>(null);
 
 export function InsertProvider({ children }: { children: ReactNode }) {
   const target = useRef<InsertTarget | null>(null);
@@ -37,14 +52,31 @@ export function InsertProvider({ children }: { children: ReactNode }) {
     const t = target.current;
     if (t?.connected()) t.insert(text);
   }, []);
-  const value = useMemo(() => ({ register, insert, ready }), [register, insert, ready]);
+  const format = useCallback((kind: FormatKind) => {
+    const t = target.current;
+    if (t?.connected()) t.format?.(kind);
+  }, []);
+  const value = useMemo(() => ({ register, insert, format, ready }), [register, insert, format, ready]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-/** Spread on an input/textarea that variables may be inserted into. */
-export function useInsertable(set: (value: string) => void) {
+/**
+ * Spread on an input/textarea that variables may be inserted into. With
+ * `format`, the formatting buttons and Ctrl/Cmd + B, I, K work in it too.
+ */
+export function useInsertable(set: (value: string) => void, { format = false } = {}) {
   const ctx = useContext(Ctx);
-  return { onFocus: (e: { currentTarget: Field }) => ctx?.register(fieldTarget(e.currentTarget, set)) };
+  return {
+    onFocus: (e: { currentTarget: Field }) => ctx?.register(fieldTarget(e.currentTarget, set, format)),
+    onKeyDown: format
+      ? (e: KeyboardEvent<Field>) => {
+          const kind = shortcut(e);
+          if (!kind) return;
+          e.preventDefault();
+          fieldTarget(e.currentTarget, set, true).format?.(kind);
+        }
+      : undefined,
+  };
 }
 
 /** For editors that are not a text field: register a target on focus. */

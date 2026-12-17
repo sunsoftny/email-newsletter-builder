@@ -348,6 +348,90 @@
       "images_without_alt": 0
     },
     {
+      "name": "formatting",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Hi **{{first_name}}**, *new* [docs](https://acme.com/d?a=1&b=2) and **[Shop](https://acme.com/s)** *see [here](http://a.io/x)*"
+        },
+        {
+          "type": "text",
+          "text": "Plain: 5 * 3 * 2, ** spaced **, *open, **two\nlines**, ***x***, ****, a*b*c, [no link], [x](javascript:alert(1)), [y]({{unsubscribe_url}})"
+        },
+        {
+          "type": "text",
+          "text": "Escapes: *<b>&*, [\"q\" & <a>](https://a.io/?q=1&r=2), [a](https://x.io/\"bad), [(p)](https://a.io/(p))"
+        },
+        {
+          "type": "text",
+          "text": "Unicode: **café ☕** *日本語* [ünï](https://acme.com/ü) **🎉**"
+        },
+        {
+          "type": "columns",
+          "columns": [
+            {
+              "heading": "**Not bold**",
+              "text": "Col *one* [link](https://a.io/1)"
+            },
+            {
+              "text": "**two**\nnext line"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "**Plain heading** [x](https://a.io)"
+        },
+        {
+          "type": "footer",
+          "text": "*Plain footer*"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<p style=\"margin:0 0 16px 0;\">Hi <strong>{{first_name}}</strong>, <em>new</em> <a href=\"https://acme.com/d?a=1&amp;b=2\" style=\"color:#2a64e0;text-decoration:underline;\">docs</a> and <strong><a href=\"https://acme.com/s\" style=\"color:#2a64e0;text-decoration:underline;\">Shop</a></strong> <em>see <a href=\"http://a.io/x\" style=\"color:#2a64e0;text-decoration:underline;\">here</a></em></p>\n<p style=\"margin:0 0 16px 0;\">Plain: 5 * 3 * 2, ** spaced **, *open, **two<br>lines**, *<strong>x</strong>*, ***<em>, a</em>b*c, [no link], [x](javascript:alert(1)), [y]({{unsubscribe_url}})</p>\n<p style=\"margin:0 0 16px 0;\">Escapes: <em>&lt;b&gt;&amp;</em>, <a href=\"https://a.io/?q=1&amp;r=2\" style=\"color:#2a64e0;text-decoration:underline;\">&quot;q&quot; &amp; &lt;a&gt;</a>, [a](https://x.io/&quot;bad), [(p)](https://a.io/(p))</p>\n<p style=\"margin:0 0 16px 0;\">Unicode: <strong>café ☕</strong> <em>日本語</em> <a href=\"https://acme.com/ü\" style=\"color:#2a64e0;text-decoration:underline;\">ünï</a> <strong>🎉</strong></p>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 4px 0;\"><tr><td style=\"padding:0;font-size:0;line-height:0;text-align:left;\"><!--[if mso]><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td width=\"266\" valign=\"top\" style=\"padding:0;\"><![endif]--><div style=\"display:inline-block;width:100%;max-width:266px;vertical-align:top;font-size:15px;line-height:24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"padding:0 16px 12px 0;\"><p style=\"margin:0 0 6px 0;font-weight:600;color:#0e0e11;\">**Not bold**</p><p style=\"margin:0;\">Col <em>one</em> <a href=\"https://a.io/1\" style=\"color:#2a64e0;text-decoration:underline;\">link</a></p></td></tr></table></div><!--[if mso]></td><td width=\"266\" valign=\"top\" style=\"padding:0;\"><![endif]--><div style=\"display:inline-block;width:100%;max-width:266px;vertical-align:top;font-size:15px;line-height:24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"padding:0 16px 12px 0;\"><p style=\"margin:0;\"><strong>two</strong><br>next line</p></td></tr></table></div><!--[if mso]></td></tr></table><![endif]--></td></tr></table>\n<h1 style=\"margin:0px 0 12px 0;font-size:22px;line-height:30px;font-weight:600;color:#0e0e11;\">**Plain heading** [x](https://a.io)</h1>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\n*Plain footer*<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Hi {{first_name}}, new docs (https://acme.com/d?a=1&b=2) and Shop (https://acme.com/s) see here (http://a.io/x)\n\nPlain: 5 * 3 * 2, ** spaced **, *open, **two\nlines**, *x*, ***, ab*c, [no link], [x](javascript:alert(1)), [y]({{unsubscribe_url}})\n\nEscapes: <b>&, \"q\" & <a> (https://a.io/?q=1&r=2), [a](https://x.io/\"bad), [(p)](https://a.io/(p))\n\nUnicode: café ☕ 日本語 ünï (https://acme.com/ü) 🎉\n\n**Not bold**\nCol one link (https://a.io/1)\n\ntwo\nnext line\n\n**Plain heading** [x](https://a.io)\n\n*Plain footer*\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
+      "name": "image-size",
+      "blocks": [
+        {
+          "type": "image",
+          "url": "https://acme.com/logo.png",
+          "alt": "Logo",
+          "width": 160
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/l.png",
+          "width": 200,
+          "align": "left",
+          "link": "https://acme.com"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/c.png",
+          "width": 80,
+          "align": "center"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/f.png",
+          "width": 536,
+          "align": "left"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/g.png",
+          "align": "left"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td align=\"center\" style=\"padding:0;\"><img src=\"https://acme.com/logo.png\" alt=\"Logo\" width=\"160\" style=\"display:block;width:100%;max-width:160px;height:auto;border:0;border-radius:6px;margin:0 auto;\"></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td align=\"left\" style=\"padding:0;\"><a href=\"https://acme.com\" style=\"display:inline-block;\"><img src=\"https://acme.com/l.png\" alt=\"\" width=\"200\" style=\"display:block;width:100%;max-width:200px;height:auto;border:0;border-radius:6px;margin:0;\"></a></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td align=\"center\" style=\"padding:0;\"><img src=\"https://acme.com/c.png\" alt=\"\" width=\"80\" style=\"display:block;width:100%;max-width:80px;height:auto;border:0;border-radius:6px;margin:0 auto;\"></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0;\"><img src=\"https://acme.com/f.png\" alt=\"\" width=\"536\" style=\"display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;\"></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0;\"><img src=\"https://acme.com/g.png\" alt=\"\" width=\"536\" style=\"display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;\"></td></tr></table>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Logo\n\nImage: https://acme.com\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 4
+    },
+    {
       "name": "unicode",
       "blocks": [
         {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+- **Bold, italic and links in text.** Text blocks and column text take `**bold**`, `*italic*` and `[label](https://link)`, rendered as `<strong>`, `<em>` and links. The editor has Bold, Italic and Link buttons and Ctrl/Cmd + B, I and K; with nothing selected they insert a placeholder to type over. Markup that is not well formed stays as typed, and the plain-text version drops the markers and spells links out as `label (url)`.
+- **Image width and alignment.** Image blocks take an optional `width` (80 to 536 px) and `align` (`left` or `center`), set with a slider and Left/Center in the editor. A narrower image still shrinks on phones, and when it has a link only the image is clickable.
+- **Possible change to existing emails:** text that already contained well-formed markup, such as `**word**` or `[label](https://…)`, now renders formatted. Images without a `width` render exactly as before.
+
 ## 2.2.0
 
 - **Two columns stack on phones.** Each column is now an inline block at most half the content width, so the two sit side by side on desktop and the second wraps under the first on a narrow screen. No `<style>` or media queries, so it works in clients that strip them. Outlook for Windows, which ignores `max-width`, gets a fixed two-cell table inside `<!--[if mso]>` comments and looks as before.

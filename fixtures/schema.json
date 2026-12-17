@@ -11,7 +11,9 @@
     "image": {
       "url": true,
       "alt": false,
-      "link": false
+      "link": false,
+      "width": false,
+      "align": false
     },
     "button": {
       "label": true,

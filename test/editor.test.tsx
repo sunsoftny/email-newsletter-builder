@@ -106,6 +106,67 @@ describe("NewsletterEditor", () => {
     expect(last()[1]).toEqual({ type: "text", text: "Hi {{email}}{{first_name}}" });
   });
 
+  it("formats selected text with the buttons, and with Ctrl or Cmd + B, I and K", async () => {
+    const { user, last } = setup();
+    const text = screen.getByRole("textbox", { name: "Text 2" }) as HTMLTextAreaElement;
+    await user.click(text);
+    const bar = screen.getByRole("toolbar", { name: "Formatting" });
+    text.setSelectionRange(0, 3); // "Hi " — the trailing space stays outside
+    await user.click(within(bar).getByRole("button", { name: "Bold" }));
+    expect(last()[1]).toEqual({ type: "text", text: "**Hi** {{first_name}}" });
+    // The word stays selected (from the next frame), so the same again takes the bold off.
+    await act(() => new Promise(requestAnimationFrame));
+    expect(text.value.slice(text.selectionStart, text.selectionEnd)).toBe("Hi");
+    await user.click(within(bar).getByRole("button", { name: "Bold" }));
+    expect(last()[1]).toEqual({ type: "text", text: "Hi {{first_name}}" });
+    text.setSelectionRange(0, 2);
+    fireEvent.keyDown(text, { key: "i", ctrlKey: true });
+    expect(last()[1]).toEqual({ type: "text", text: "*Hi* {{first_name}}" });
+    text.setSelectionRange(5, 19);
+    fireEvent.keyDown(text, { key: "k", metaKey: true });
+    expect(last()[1]).toEqual({ type: "text", text: "*Hi* [{{first_name}}](https://)" });
+    // The URL placeholder is selected, ready to paste over.
+    await act(() => new Promise(requestAnimationFrame));
+    expect(text.value.slice(text.selectionStart, text.selectionEnd)).toBe("https://");
+  });
+
+  it("with nothing selected, inserts a placeholder to type over", async () => {
+    const { user, last } = setup();
+    const text = screen.getByRole("textbox", { name: "Text 2" }) as HTMLTextAreaElement;
+    await user.click(text);
+    text.setSelectionRange(17, 17);
+    fireEvent.keyDown(text, { key: "b", ctrlKey: true });
+    expect(last()[1]).toEqual({ type: "text", text: "Hi {{first_name}}**bold text**" });
+    await act(() => new Promise(requestAnimationFrame));
+    expect(text.value.slice(text.selectionStart, text.selectionEnd)).toBe("bold text");
+  });
+
+  it("shows no formatting buttons for headings, and the shortcuts do nothing there", async () => {
+    const { user, onChange } = setup();
+    const heading = screen.getByRole("textbox", { name: "Heading 1" }) as HTMLTextAreaElement;
+    await user.click(heading);
+    expect(screen.queryByRole("toolbar", { name: "Formatting" })).not.toBeInTheDocument();
+    heading.setSelectionRange(0, 3);
+    const calls = onChange.mock.calls.length;
+    fireEvent.keyDown(heading, { key: "b", ctrlKey: true });
+    expect(onChange.mock.calls.length).toBe(calls);
+  });
+
+  it("sets an image's width and alignment", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("button", { name: "Image" }));
+    const image = () => last().find((b) => b.type === "image");
+    expect(screen.queryByRole("radiogroup", { name: "Alignment" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("slider", { name: /Width/ }), { target: { value: "200" } });
+    expect(image()).toMatchObject({ width: 200 });
+    await user.click(screen.getByRole("radio", { name: "Left" }));
+    expect(image()).toMatchObject({ width: 200, align: "left" });
+    // Back to full width drops both: the image fills the column again.
+    fireEvent.change(screen.getByRole("slider", { name: /Width/ }), { target: { value: "536" } });
+    expect(image()).not.toHaveProperty("width");
+    expect(image()).not.toHaveProperty("align");
+  });
+
   it("uploads an image through the callback and reports failures", async () => {
     const onUploadImage = vi.fn().mockResolvedValueOnce("https://cdn.example.com/a.png").mockRejectedValueOnce(new Error("too big"));
     const onError = vi.fn();
