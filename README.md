@@ -3,7 +3,7 @@
 A block-based newsletter editor for React, and a renderer that turns the blocks into email HTML that works in Gmail, Outlook and Apple Mail.
 
 - **Blocks, not free-form HTML.** A newsletter is a list of blocks (heading, text, image, button, two columns, social links, divider, spacer, footer), stored as plain JSON.
-- **Email-safe output.** `renderHtml` builds a 600px table layout with inline styles only: no scripts, no `<style>`, no classes. Every piece of text is escaped.
+- **Email-safe output.** `renderHtml` builds a 600px table layout with inline styles only: no scripts, no `<style>`, no classes. Every piece of text is escaped. Two-column blocks stack on phones without media queries.
 - **Drag and drop, keyboard and undo.** Drag blocks from the palette or reorder them by their grip. Arrow keys, Alt+arrows, Delete and Ctrl/Cmd+Z work too.
 - **Personalisation.** `{{first_name}}`, `{{email}}` and other variables pass through the renderer untouched, for your sending service to fill in per contact.
 - **Bring your own backend.** Image upload, saving and sending are callbacks; the package makes no network requests.

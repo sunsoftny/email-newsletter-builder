@@ -61,6 +61,18 @@ describe("renderHtml", () => {
     expect(renderText(blocks)).toContain("Instagram: https://instagram.com/acme\nX: https://x.com/acme?a=1&b=2");
   });
 
+  it("stacks columns on narrow screens without CSS, with a fixed table for Outlook", () => {
+    const out = renderHtml([{ type: "columns", columns: [{ heading: "One", text: "First" }, { heading: "Two", text: "Second" }] }]);
+    lint(out);
+    // At most half of the 534px content width each: side by side on desktop, wrapped on a phone.
+    const column = '<div style="display:inline-block;width:100%;max-width:266px;vertical-align:top;';
+    expect(out.split(column)).toHaveLength(3);
+    expect(out).not.toContain('width="50%"');
+    expect(out.split("<!--[if mso]>")).toHaveLength(4);
+    expect(out).toContain('<td width="266" valign="top" style="padding:0;">');
+    expect(out.indexOf("First")).toBeLessThan(out.indexOf("Second"));
+  });
+
   it("picks readable button text", () => {
     expect(textColorFor("#f5f5f5")).toBe("#0e0e11");
     expect(textColorFor("#111111")).toBe("#ffffff");

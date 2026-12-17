@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0
+
+- **Two columns stack on phones.** Each column is now an inline block at most half the content width, so the two sit side by side on desktop and the second wraps under the first on a narrow screen. No `<style>` or media queries, so it works in clients that strip them. Outlook for Windows, which ignores `max-width`, gets a fixed two-cell table inside `<!--[if mso]>` comments and looks as before.
+- The HTML for `columns` blocks changes (see `fixtures/render.json`); every other block renders exactly as in 2.1.
+
 ## 2.1.0
 
 - **Social links block** (`social`): up to 8 links to Facebook, Instagram, LinkedIn, X, YouTube, TikTok, GitHub or a website, rendered as a row of named links ("Instagram · LinkedIn · X"), left or centred. Text links rather than icons, so they show with images off and read well in screen readers. In the plain-text version, one "Network: URL" line each.

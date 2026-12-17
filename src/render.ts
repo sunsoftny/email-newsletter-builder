@@ -14,6 +14,7 @@ import {
   SOCIAL_NETWORKS,
   type Block,
   type ButtonBlock,
+  type Column,
   type ColumnsBlock,
   type FooterBlock,
   type HeadingBlock,
@@ -88,17 +89,35 @@ function button(b: ButtonBlock) {
   );
 }
 
+// Two columns side by side on desktop, stacked on a phone, without CSS: each
+// column is an inline block at most half the 534px content width (536 less the
+// card border), so the second wraps under the first when the screen is
+// narrower. Outlook for Windows ignores max-width, so it gets a fixed two-cell
+// table inside conditional comments.
+const MSO_OPEN =
+  '<!--[if mso]><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+  '<tr><td width="266" valign="top" style="padding:0;"><![endif]-->';
+const MSO_NEXT = '<!--[if mso]></td><td width="266" valign="top" style="padding:0;"><![endif]-->';
+const MSO_CLOSE = "<!--[if mso]></td></tr></table><![endif]-->";
+
+function column(c: Column) {
+  const content =
+    (c.heading ? `<p style="margin:0 0 6px 0;font-weight:600;color:#0e0e11;">${e(c.heading)}</p>` : "") +
+    (c.text ? `<p style="margin:0;">${e(c.text)}</p>` : "");
+  return (
+    '<div style="display:inline-block;width:100%;max-width:266px;vertical-align:top;font-size:15px;line-height:24px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    `<tr><td style="padding:0 16px 12px 0;">${content}</td></tr></table></div>`
+  );
+}
+
 function columns(b: ColumnsBlock) {
-  const cells = b.columns
-    .map(
-      (c, i) =>
-        `<td valign="top" width="50%" style="padding:0 ${i === 0 ? 8 : 0}px 0 ${i === 0 ? 0 : 8}px;">` +
-        (c.heading ? `<p style="margin:0 0 6px 0;font-weight:600;color:#0e0e11;">${e(c.heading)}</p>` : "") +
-        (c.text ? `<p style="margin:0;">${e(c.text)}</p>` : "") +
-        "</td>",
-    )
-    .join("");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr>${cells}</tr></table>`;
+  const [first, second] = [0, 1].map((i) => column((Array.isArray(b.columns) && b.columns[i]) || {}));
+  return (
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 4px 0;">' +
+    '<tr><td style="padding:0;font-size:0;line-height:0;text-align:left;">' +
+    `${MSO_OPEN}${first}${MSO_NEXT}${second}${MSO_CLOSE}</td></tr></table>`
+  );
 }
 
 /** The links that can be shown: a known network and an http(s) URL. */
