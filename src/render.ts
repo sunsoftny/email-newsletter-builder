@@ -8,7 +8,20 @@
 // fixtures/render.json holds the reference output for a set of cases; any
 // other renderer of these blocks (Sendfern's server, for one) can test
 // against the same file.
-import { isHttpUrl, type Block, type ButtonBlock, type ColumnsBlock, type FooterBlock, type HeadingBlock, type ImageBlock, type SpacerBlock, type TextBlock } from "./blocks";
+import {
+  isHttpUrl,
+  SOCIAL_LABELS,
+  SOCIAL_NETWORKS,
+  type Block,
+  type ButtonBlock,
+  type ColumnsBlock,
+  type FooterBlock,
+  type HeadingBlock,
+  type ImageBlock,
+  type SocialBlock,
+  type SpacerBlock,
+  type TextBlock,
+} from "./blocks";
 
 export const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 export const DEFAULT_FOOTER = "You are receiving this because you subscribed.";
@@ -88,6 +101,23 @@ function columns(b: ColumnsBlock) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr>${cells}</tr></table>`;
 }
 
+/** The links that can be shown: a known network and an http(s) URL. */
+function socialLinks(b: SocialBlock) {
+  if (!Array.isArray(b.links)) return [];
+  return b.links.flatMap((l) => {
+    const href = link(l?.url);
+    return href && (SOCIAL_NETWORKS as readonly unknown[]).includes(l.network) ? [{ label: SOCIAL_LABELS[l.network], href }] : [];
+  });
+}
+
+function social(b: SocialBlock) {
+  const align = b.align === "left" ? "left" : "center";
+  const links = socialLinks(b)
+    .map(({ label, href }) => `<a href="${escapeHtml(href)}" style="color:#33343a;font-weight:600;text-decoration:underline;">${label}</a>`)
+    .join('<span style="color:#b8b9c2;">&nbsp;&middot;&nbsp;</span>');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr><td align="${align}" style="padding:0;font-size:14px;line-height:20px;">${links}</td></tr></table>`;
+}
+
 function divider() {
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px 0;"><tr><td style="border-top:1px solid #e4e4e7;font-size:0;line-height:0;">&nbsp;</td></tr></table>';
 }
@@ -109,6 +139,8 @@ function body(b: Block): string {
       return button(b);
     case "columns":
       return columns(b);
+    case "social":
+      return social(b);
     case "divider":
       return divider();
     case "spacer":
@@ -187,6 +219,9 @@ export function renderText(blocks: Block[]): string {
       }
       case "columns":
         parts.push(...b.columns.map((c) => [c.heading, c.text].filter(Boolean).join("\n")));
+        break;
+      case "social":
+        parts.push(socialLinks(b).map(({ label, href }) => `${label}: ${href}`).join("\n"));
         break;
       case "divider":
         parts.push("---");

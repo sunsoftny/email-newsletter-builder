@@ -75,7 +75,11 @@ export function useBlockEditor({ initial, onChange, notify }: BlockEditorOptions
   const insertBlock = (type: BlockType, at?: number) => {
     if (blocks.length >= MAX_BLOCKS) return notifyRef.current?.(`A newsletter can have at most ${MAX_BLOCKS} blocks.`, "danger");
     if (type === "footer" && blocks.some((b) => b.type === "footer")) return notifyRef.current?.("There is already a footer block.", "danger");
-    const index = at ?? (selected != null ? selected + 1 : blocks.length);
+    // The footer stays last: other blocks go above it, wherever they were asked for.
+    const footer = blocks.findIndex((b) => b.type === "footer");
+    const bodyEnd = footer === -1 ? blocks.length : footer;
+    const wanted = at ?? (selected != null ? selected + 1 : bodyEnd);
+    const index = type === "footer" ? blocks.length : Math.min(wanted, bodyEnd);
     change((prev) => [...prev.slice(0, index), newBlock(type), ...prev.slice(index)]);
     setSelected(index);
   };

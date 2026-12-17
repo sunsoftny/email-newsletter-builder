@@ -23,6 +23,10 @@
     "columns": {
       "columns": true
     },
+    "social": {
+      "links": true,
+      "align": false
+    },
     "divider": {},
     "spacer": {
       "height": false

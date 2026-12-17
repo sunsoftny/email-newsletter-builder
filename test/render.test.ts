@@ -49,6 +49,18 @@ describe("renderHtml", () => {
     expect(renderText([{ type: "text", text: "Hi" }])).toContain("Unsubscribe: {{unsubscribe_url}}");
   });
 
+  it("renders social links as a row of named links", () => {
+    const blocks: Block[] = [{ type: "social", links: [{ network: "instagram", url: "https://instagram.com/acme" }, { network: "x", url: "https://x.com/acme?a=1&b=2" }] }];
+    const out = renderHtml(blocks);
+    lint(out);
+    expect(out).toContain('<td align="center"');
+    expect(out).toContain('<a href="https://instagram.com/acme" style="color:#33343a;font-weight:600;text-decoration:underline;">Instagram</a>');
+    expect(out).toContain('href="https://x.com/acme?a=1&amp;b=2"');
+    expect(out).toContain("&middot;");
+    expect(renderHtml([{ ...blocks[0], align: "left" } as Block])).toContain('<td align="left"');
+    expect(renderText(blocks)).toContain("Instagram: https://instagram.com/acme\nX: https://x.com/acme?a=1&b=2");
+  });
+
   it("picks readable button text", () => {
     expect(textColorFor("#f5f5f5")).toBe("#0e0e11");
     expect(textColorFor("#111111")).toBe("#ffffff");
@@ -75,6 +87,14 @@ describe("renderHtml without validation first", () => {
     ]);
     expect(out).not.toMatch(/javascript:|data:/);
     expect(renderText([{ type: "button", label: "Go", url: "javascript:alert(1)" }])).not.toContain("javascript:");
+  });
+
+  it("drops social links with an unknown network or a bad URL", () => {
+    const out = evil({ type: "social", links: [{ network: "x", url: "javascript:alert(1)" }, { network: "<b>", url: "https://a.io" }, { network: "github", url: "https://github.com/acme" }], align: '"><script>' });
+    expect(out).not.toMatch(/javascript:|<b>|<script/);
+    expect(out).toContain(">GitHub</a>");
+    expect(out).toContain('<td align="center"');
+    expect(evil({ type: "social", links: "nope" })).not.toContain("undefined");
   });
 
   it("skips blocks of unknown types", () => {

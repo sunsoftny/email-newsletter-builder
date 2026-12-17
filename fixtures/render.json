@@ -282,6 +282,72 @@
       "images_without_alt": 0
     },
     {
+      "name": "social",
+      "blocks": [
+        {
+          "type": "social",
+          "links": [
+            {
+              "network": "facebook",
+              "url": "https://facebook.com/acme"
+            },
+            {
+              "network": "instagram",
+              "url": "https://instagram.com/acme"
+            },
+            {
+              "network": "linkedin",
+              "url": "https://linkedin.com/company/acme"
+            },
+            {
+              "network": "x",
+              "url": "https://x.com/acme"
+            },
+            {
+              "network": "youtube",
+              "url": "https://youtube.com/@acme"
+            },
+            {
+              "network": "tiktok",
+              "url": "https://tiktok.com/@acme"
+            },
+            {
+              "network": "github",
+              "url": "https://github.com/acme"
+            },
+            {
+              "network": "website",
+              "url": "https://acme.com/?a=1&b=2"
+            }
+          ]
+        },
+        {
+          "type": "social",
+          "links": [
+            {
+              "network": "x",
+              "url": "https://x.com/acme"
+            }
+          ],
+          "align": "left"
+        },
+        {
+          "type": "social",
+          "links": [
+            {
+              "network": "website",
+              "url": "https://acme.com"
+            }
+          ],
+          "align": "center"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td align=\"center\" style=\"padding:0;font-size:14px;line-height:20px;\"><a href=\"https://facebook.com/acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">Facebook</a><span style=\"color:#b8b9c2;\">&nbsp;&middot;&nbsp;</span><a href=\"https://instagram.com/acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">Instagram</a><span style=\"color:#b8b9c2;\">&nbsp;&middot;&nbsp;</span><a href=\"https://linkedin.com/company/acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">LinkedIn</a><span style=\"color:#b8b9c2;\">&nbsp;&middot;&nbsp;</span><a href=\"https://x.com/acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">X</a><span style=\"color:#b8b9c2;\">&nbsp;&middot;&nbsp;</span><a href=\"https://youtube.com/@acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">YouTube</a><span style=\"color:#b8b9c2;\">&nbsp;&middot;&nbsp;</span><a href=\"https://tiktok.com/@acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">TikTok</a><span style=\"color:#b8b9c2;\">&nbsp;&middot;&nbsp;</span><a href=\"https://github.com/acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">GitHub</a><span style=\"color:#b8b9c2;\">&nbsp;&middot;&nbsp;</span><a href=\"https://acme.com/?a=1&amp;b=2\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">Website</a></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td align=\"left\" style=\"padding:0;font-size:14px;line-height:20px;\"><a href=\"https://x.com/acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">X</a></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td align=\"center\" style=\"padding:0;font-size:14px;line-height:20px;\"><a href=\"https://acme.com\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">Website</a></td></tr></table>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Facebook: https://facebook.com/acme\nInstagram: https://instagram.com/acme\nLinkedIn: https://linkedin.com/company/acme\nX: https://x.com/acme\nYouTube: https://youtube.com/@acme\nTikTok: https://tiktok.com/@acme\nGitHub: https://github.com/acme\nWebsite: https://acme.com/?a=1&b=2\n\nX: https://x.com/acme\n\nWebsite: https://acme.com\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 0
+    },
+    {
       "name": "unicode",
       "blocks": [
         {
