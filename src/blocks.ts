@@ -143,7 +143,7 @@ function checkColumns(value: unknown) {
       return "Each column has only 'heading' and 'text'.";
     }
     for (const [key, max] of [["heading", 200], ["text", 2000]] as const) {
-      if (key in column) {
+      if (Object.hasOwn(column, key)) {
         const problem = checkText((column as Column)[key], max);
         if (problem) return `Column ${key}: ${problem}`;
       }
@@ -175,14 +175,15 @@ export function validateBlocks(value: unknown): BlockError | null {
   if (value.length > MAX_BLOCKS) return { message: `At most ${MAX_BLOCKS} blocks.` };
   for (const [index, block] of value.entries()) {
     const type = (block as { type?: unknown } | null)?.type;
-    if (typeof block !== "object" || block === null || Array.isArray(block) || typeof type !== "string" || !(type in BLOCK_FIELDS)) {
+    // Object.hasOwn, not `in`: "toString" or "constructor" must not count as a block type or field.
+    if (typeof block !== "object" || block === null || Array.isArray(block) || typeof type !== "string" || !Object.hasOwn(BLOCK_FIELDS, type)) {
       return { index, field: "type", message: `Must be one of: ${BLOCK_TYPES.join(", ")}.` };
     }
     const fields = BLOCK_FIELDS[type as BlockType];
-    const unknown = Object.keys(block).filter((k) => k !== "type" && !(k in fields)).sort();
+    const unknown = Object.keys(block).filter((k) => k !== "type" && !Object.hasOwn(fields, k)).sort();
     if (unknown.length) return { index, field: unknown[0], message: "Unknown field for this block type." };
     for (const [field, required] of Object.entries(fields)) {
-      if (!(field in block)) {
+      if (!Object.hasOwn(block, field)) {
         if (required) return { index, field, message: "This field is required." };
         continue;
       }

@@ -54,3 +54,31 @@ describe("renderHtml", () => {
     expect(textColorFor("#111111")).toBe("#ffffff");
   });
 });
+
+describe("renderHtml without validation first", () => {
+  // Callers should validate, but the renderer must not emit markup from bad input either.
+  const evil = (b: Record<string, unknown>) => renderHtml([b as unknown as Block]);
+
+  it("keeps style values to the allowed ones", () => {
+    const out = evil({ type: "button", label: "Go", url: "https://a.io", color: 'red;"><script>alert(1)</script>', radius: '0"><img onerror=x>' });
+    expect(out).not.toMatch(/<script|onerror/);
+    expect(out).toContain("background:#2a64e0;border-radius:6px;");
+    expect(evil({ type: "spacer", height: '1px"><script>' })).toContain("height:24px;");
+    expect(evil({ type: "spacer", height: 500 })).toContain("height:24px;");
+    expect(evil({ type: "heading", text: "x", level: 'script><script>alert(1)</script' })).toContain("<h1 ");
+  });
+
+  it("drops links that are not http(s)", () => {
+    const out = renderHtml([
+      { type: "button", label: "Go", url: "javascript:alert(1)" },
+      { type: "image", url: "javascript:alert(2)", alt: "x", link: "data:text/html,<script>" },
+    ]);
+    expect(out).not.toMatch(/javascript:|data:/);
+    expect(renderText([{ type: "button", label: "Go", url: "javascript:alert(1)" }])).not.toContain("javascript:");
+  });
+
+  it("skips blocks of unknown types", () => {
+    expect(evil({ type: "toString" })).not.toContain("undefined");
+  });
+});
+

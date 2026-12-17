@@ -8,7 +8,7 @@
 // fixtures/render.json holds the reference output for a set of cases; any
 // other renderer of these blocks (Sendfern's server, for one) can test
 // against the same file.
-import type { Block, ButtonBlock, ColumnsBlock, FooterBlock, HeadingBlock, ImageBlock, SpacerBlock, TextBlock } from "./blocks";
+import { isHttpUrl, type Block, type ButtonBlock, type ColumnsBlock, type FooterBlock, type HeadingBlock, type ImageBlock, type SpacerBlock, type TextBlock } from "./blocks";
 
 export const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 export const DEFAULT_FOOTER = "You are receiving this because you subscribed.";
@@ -23,6 +23,14 @@ export function escapeHtml(text: string): string {
 /** Escaped, with line breaks kept. */
 const e = (text: string | undefined | null) => escapeHtml(text || "").replaceAll("\n", "<br>");
 
+// Validate blocks before rendering them (validateBlocks). As a second line of
+// defence, the renderer itself only ever writes allowed values into tag names,
+// styles and links: anything else falls back to the default, or is dropped.
+const hex = (v: unknown, fallback: string) => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback);
+const int = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : fallback;
+const link = (v: unknown) => (typeof v === "string" && isHttpUrl(v) ? v : null);
+
 /** Dark text on light backgrounds, white on dark ones. */
 export function textColorFor(background: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(background.slice(i, i + 2), 16));
@@ -30,7 +38,7 @@ export function textColorFor(background: string): string {
 }
 
 function heading(b: HeadingBlock) {
-  const level = b.level ?? 1;
+  const level = b.level === 2 ? 2 : 1;
   const [size, line, top] = level === 1 ? [22, 30, 0] : [17, 24, 8];
   const tag = `h${level}`;
   return `<${tag} style="margin:${top}px 0 12px 0;font-size:${size}px;line-height:${line}px;font-weight:600;color:#0e0e11;">${e(b.text)}</${tag}>`;
@@ -42,26 +50,27 @@ function text(b: TextBlock) {
 
 function image(b: ImageBlock) {
   let img =
-    `<img src="${escapeHtml(b.url)}" alt="${escapeHtml(b.alt ?? "")}" width="536" ` +
+    `<img src="${escapeHtml(link(b.url) ?? "")}" alt="${escapeHtml(b.alt ?? "")}" width="536" ` +
     'style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;">';
-  if (b.link) img = `<a href="${escapeHtml(b.link)}" style="display:block;">${img}</a>`;
+  const href = link(b.link);
+  if (href) img = `<a href="${escapeHtml(href)}" style="display:block;">${img}</a>`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr><td style="padding:0;">${img}</td></tr></table>`;
 }
 
 function button(b: ButtonBlock) {
-  const color = b.color ?? "#2a64e0";
+  const color = hex(b.color, "#2a64e0");
   const align = b.align ?? "left";
-  const radius = b.radius ?? 6;
+  const radius = int(b.radius, 0, 24, 6);
   const full = align === "full";
-  const link =
-    `<a href="${escapeHtml(b.url)}" style="display:${full ? "block" : "inline-block"};` +
+  const anchor =
+    `<a href="${escapeHtml(link(b.url) ?? "#")}" style="display:${full ? "block" : "inline-block"};` +
     `padding:11px 20px;font-family:${FONT};font-size:15px;font-weight:600;` +
     `color:${textColorFor(color)};text-decoration:none;text-align:center;">${e(b.label)}</a>`;
   const width = full ? ' width="100%"' : "";
   return (
     `<table role="presentation" cellpadding="0" cellspacing="0"${width} ` +
     `align="${align === "center" ? "center" : "left"}" style="margin:8px 0 20px 0;">` +
-    `<tr><td style="background:${color};border-radius:${radius}px;">${link}</td></tr></table>` +
+    `<tr><td style="background:${color};border-radius:${radius}px;">${anchor}</td></tr></table>` +
     '<div style="clear:both;line-height:0;font-size:0;">&nbsp;</div>'
   );
 }
@@ -84,7 +93,7 @@ function divider() {
 }
 
 function spacer(b: SpacerBlock) {
-  const h = b.height ?? 24;
+  const h = int(b.height, 4, 120, 24);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="height:${h}px;font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
 }
 
@@ -167,12 +176,15 @@ export function renderText(blocks: Block[]): string {
         break;
       case "image": {
         const label = b.alt || "Image";
-        parts.push(b.link ? `${label}: ${b.link}` : b.alt ? label : "");
+        const href = link(b.link);
+        parts.push(href ? `${label}: ${href}` : b.alt ? label : "");
         break;
       }
-      case "button":
-        parts.push(`${b.label}: ${b.url}`);
+      case "button": {
+        const href = link(b.url);
+        parts.push(href ? `${b.label}: ${href}` : b.label);
         break;
+      }
       case "columns":
         parts.push(...b.columns.map((c) => [c.heading, c.text].filter(Boolean).join("\n")));
         break;

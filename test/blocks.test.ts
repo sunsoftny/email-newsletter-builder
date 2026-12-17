@@ -24,6 +24,14 @@ describe("validateBlocks", () => {
     expect(error("nope")).toEqual({ message: "Must be a list of blocks." });
   });
 
+  it("is not fooled by built-in object properties", () => {
+    expect(error([{ type: "toString" }])).toMatchObject({ index: 0, field: "type" });
+    expect(error([{ type: "constructor" }])).toMatchObject({ index: 0, field: "type" });
+    expect(error([{ type: "text", text: "x", constructor: "y" }])).toMatchObject({ field: "constructor", message: "Unknown field for this block type." });
+    expect(error([{ type: "text", text: "x", toString: "y" }])).toMatchObject({ field: "toString" });
+    expect(error([{ type: "columns", columns: [{ text: "a", constructor: 1 }, {}] }])).toMatchObject({ message: "Each column has only 'heading' and 'text'." });
+  });
+
   it("counts characters, not UTF-16 units", () => {
     expect(error([{ type: "heading", text: "🎉".repeat(200) }])).toBeNull();
   });

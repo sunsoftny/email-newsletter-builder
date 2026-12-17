@@ -25,7 +25,8 @@ function Playground() {
         <NewsletterEditor
           defaultValue={blocks}
           onChange={setBlocks}
-          // Images are read as data URLs here; a real app uploads them and returns a public URL.
+          // Images are read as data URLs here, so they show in the editor but not in the HTML
+          // (the renderer keeps only http and https links). A real app uploads them and returns a public URL.
           onUploadImage={(file) =>
             new Promise((resolve) => {
               const reader = new FileReader();
