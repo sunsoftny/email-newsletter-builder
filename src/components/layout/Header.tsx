@@ -15,14 +15,25 @@ import { AiLayoutModal } from '@/components/ui/AiLayoutModal';
 import { SubjectLineModal } from '@/components/ui/SubjectLineModal';
 import { scrapeContent } from '@/lib/content-scraper';
 
+export interface HeaderOptions {
+    /** Name shown at the top left. Pass null to hide it. Default "MailBuilder". */
+    title?: string | null;
+    showName?: boolean;
+    showTemplates?: boolean;
+    showSave?: boolean;
+    showExport?: boolean;
+}
+
 interface HeaderProps {
+    options?: HeaderOptions;
     onSave?: (data: any) => Promise<void>;
     onLoad?: () => Promise<any[]>; // Return array of templates
     onSendTestEmail?: (email: string, html: string) => Promise<void>;
     aiFeatures?: import('../../lib/types').AiFeatures;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onSave, onLoad, onSendTestEmail, aiFeatures }) => {
+export const Header: React.FC<HeaderProps> = ({ onSave, onLoad, onSendTestEmail, aiFeatures, options = {} }) => {
+    const { title = 'MailBuilder', showName = true, showTemplates = true, showSave = true, showExport = true } = options;
     const dispatch = useDispatch();
     const editorState = useSelector((state: RootState) => state.editor);
     const { past, future } = editorState.history;
@@ -85,31 +96,31 @@ export const Header: React.FC<HeaderProps> = ({ onSave, onLoad, onSendTestEmail,
         <>
             <header className="h-16 border-b flex items-center justify-between px-6 sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2">
+                    {title && <div className="flex items-center gap-2">
                         <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
                             <Mail size={18} />
                         </div>
-                        <span className="font-semibold text-lg tracking-tight">MailBuilder</span>
-                    </div>
+                        <span className="font-semibold text-lg tracking-tight">{title}</span>
+                    </div>}
 
-                    <Separator orientation="vertical" className="h-6 mx-2" />
+                    {title && showName && <Separator orientation="vertical" className="h-6 mx-2" />}
 
-                    <Input
+                    {showName && <Input
                         type="text"
                         defaultValue="Untitled Newsletter"
                         className="border-transparent hover:border-input focus:border-input bg-transparent w-[200px] h-9 px-2 font-medium"
-                    />
+                    />}
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2">
+                    {showTemplates && <><div className="flex items-center gap-2">
                         <Button variant="outline" size="sm" onClick={() => setIsTemplatesOpen(true)}>
                             <FileText size={16} className="mr-2" />
                             Templates
                         </Button>
                     </div>
 
-                    <Separator orientation="vertical" className="h-6 mx-2" />
+                    <Separator orientation="vertical" className="h-6 mx-2" /></>}
 
                     <div className="flex items-center mr-2">
                         <Button variant="ghost" size="icon" title="Undo" onClick={handleUndo} disabled={past.length === 0}>
@@ -176,15 +187,15 @@ export const Header: React.FC<HeaderProps> = ({ onSave, onLoad, onSendTestEmail,
                         </Button>
                     )}
 
-                    <Button variant="outline" size="sm" className="hidden sm:flex gap-2" onClick={handleSave}>
+                    {showSave && <Button variant="outline" size="sm" className="hidden sm:flex gap-2" onClick={handleSave}>
                         <Save size={16} />
                         Save
-                    </Button>
+                    </Button>}
 
-                    <Button size="sm" className="gap-2" onClick={handleExport}>
+                    {showExport && <Button size="sm" className="gap-2" onClick={handleExport}>
                         <Download size={16} />
                         Export
-                    </Button>
+                    </Button>}
                 </div>
             </header>
 

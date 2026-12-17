@@ -37,4 +37,22 @@ describe('generateHtml', () => {
         expect(formatEndDate()).toBe('soon');
         expect(formatEndDate('nope')).toBe('soon');
     });
+
+    it('keeps the padding and alignment an image has on the canvas', () => {
+        const html = generateHtml(state([
+            { id: 'i', type: 'image', content: { url: 'https://x.test/a.png' }, style: { padding: '24px', textAlign: 'right' } },
+        ]));
+        expect(html).toContain('text-align: right; padding: 24px;');
+        expect(html).toMatch(/<img[^>]*display: inline-block/);
+    });
+
+    it('leaves out images that were never chosen', () => {
+        const html = generateHtml(state([
+            { id: 'i', type: 'image', content: { url: '' }, style: {} },
+            { id: 'v', type: 'video', content: { url: '#', thumbnailUrl: '' }, style: {} },
+            { id: 'p', type: 'product', content: { imageUrl: '', text: 'Tea', url: '#', label: 'Buy' }, style: {} },
+        ]));
+        expect(html).not.toContain('<img');
+        expect(html).toContain('Tea');
+    });
 });

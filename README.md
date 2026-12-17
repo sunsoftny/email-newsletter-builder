@@ -102,6 +102,12 @@ For integrating with **Django, PHP, or Laravel**, see the [Non-React Integration
   // Save the JSON state to your DB
   onSave={async (data) => await saveToDb(data)}
   
+  // Or keep your own save button: called after each design change
+  onChange={(design) => setDesign(design)}
+
+  // Rename the header, or hide parts your app already has
+  header={{ title: 'Acme Mail', showSave: false, showExport: false }}
+
   // Load templates from your DB
   onLoad={async () => await fetchTemplates()}
   

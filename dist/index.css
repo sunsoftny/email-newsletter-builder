@@ -1188,6 +1188,9 @@
 .enb-root .text-card-foreground {
     color: var(--color-card-foreground);
   }
+.enb-root .text-destructive {
+    color: var(--color-destructive);
+  }
 .enb-root .text-destructive-foreground {
     color: var(--color-destructive-foreground);
   }
@@ -2056,6 +2059,11 @@
     @media (width >= 48rem) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
+:where(.enb-root) *,
+  :where(.enb-root) ::before,
+  :where(.enb-root) ::after {
+    border-color: hsl(var(--border));
   }
 .enb-root {
     --background: 0 0% 100%;

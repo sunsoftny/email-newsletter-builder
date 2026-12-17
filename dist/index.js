@@ -34,9 +34,6 @@ var __objRest = (source, exclude) => {
     }
   return target;
 };
-var __esm = (fn, res) => function __init() {
-  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-};
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -59,12 +56,16 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// src/store/editorSlice.ts
-var editorSlice_exports = {};
-__export(editorSlice_exports, {
+// src/index.ts
+var index_exports = {};
+__export(index_exports, {
+  EmailEditor: () => EmailEditor,
+  SAMPLE_TEMPLATES: () => SAMPLE_TEMPLATES,
+  SignupFormBuilder: () => SignupFormBuilder,
   addElement: () => addElement,
-  default: () => editorSlice_default,
+  cn: () => cn,
   findElement: () => findElement,
+  generateHtml: () => generateHtml,
   loadState: () => loadState,
   moveElement: () => moveElement,
   redo: () => redo,
@@ -75,6 +76,18 @@ __export(editorSlice_exports, {
   updateCanvasSettings: () => updateCanvasSettings,
   updateElement: () => updateElement
 });
+module.exports = __toCommonJS(index_exports);
+
+// src/components/EmailEditor.tsx
+var import_react12 = __toESM(require("react"));
+var import_react_redux6 = require("react-redux");
+
+// src/store/index.ts
+var import_toolkit3 = require("@reduxjs/toolkit");
+
+// src/store/editorSlice.ts
+var import_toolkit = require("@reduxjs/toolkit");
+var import_uuid = require("uuid");
 function findElement(elements, id) {
   var _a;
   if (!id) return void 0;
@@ -102,6 +115,123 @@ function findColumn(elements, parentId, columnId) {
   var _a, _b;
   return (_b = (_a = findElement(elements, parentId)) == null ? void 0 : _a.content.columns) == null ? void 0 : _b.find((col) => col.id === columnId);
 }
+var initialState = {
+  elements: [],
+  selectedElementId: null,
+  viewMode: "desktop",
+  canvasSettings: {
+    width: 600,
+    backgroundColor: "#ffffff",
+    fontFamily: "Arial, sans-serif",
+    textColor: "#000000",
+    linkColor: "#007bff",
+    lineHeight: "1.5"
+  },
+  history: {
+    past: [],
+    future: []
+  }
+};
+var editorSlice = (0, import_toolkit.createSlice)({
+  name: "editor",
+  initialState,
+  reducers: {
+    undo: (state) => {
+      if (state.history.past.length > 0) {
+        const previous = state.history.past[state.history.past.length - 1];
+        const newPast = state.history.past.slice(0, -1);
+        state.history.future.unshift({
+          elements: state.elements,
+          selectedElementId: state.selectedElementId,
+          canvasSettings: state.canvasSettings
+        });
+        state.elements = previous.elements;
+        state.selectedElementId = previous.selectedElementId;
+        state.canvasSettings = previous.canvasSettings;
+        state.history.past = newPast;
+      }
+    },
+    redo: (state) => {
+      if (state.history.future.length > 0) {
+        const next = state.history.future[0];
+        const newFuture = state.history.future.slice(1);
+        state.history.past.push({
+          elements: state.elements,
+          selectedElementId: state.selectedElementId,
+          canvasSettings: state.canvasSettings
+        });
+        state.elements = next.elements;
+        state.selectedElementId = next.selectedElementId;
+        state.canvasSettings = next.canvasSettings;
+        state.history.future = newFuture;
+      }
+    },
+    addElement: (state, action) => {
+      var _a;
+      saveHistory(state);
+      const newElement = {
+        id: (0, import_uuid.v4)(),
+        type: action.payload.type,
+        content: getDefaultContent(action.payload.type),
+        style: getDefaultStyle(action.payload.type)
+      };
+      const { parentId, columnId, index } = action.payload;
+      if (parentId && columnId) {
+        (_a = findColumn(state.elements, parentId, columnId)) == null ? void 0 : _a.elements.push(newElement);
+      } else {
+        if (index !== void 0 && index >= 0) {
+          state.elements.splice(index, 0, newElement);
+        } else {
+          state.elements.push(newElement);
+        }
+      }
+      state.selectedElementId = newElement.id;
+    },
+    loadState: (state, action) => {
+      state.elements = action.payload.elements;
+      state.canvasSettings = action.payload.canvasSettings;
+      state.history = { past: [], future: [] };
+      state.selectedElementId = null;
+    },
+    updateElement: (state, action) => {
+      saveHistory(state);
+      const element = findElement(state.elements, action.payload.id);
+      if (element) {
+        Object.assign(element, action.payload.changes);
+      }
+    },
+    removeElement: (state, action) => {
+      saveHistory(state);
+      const container = findContainer(state.elements, action.payload);
+      if (container) {
+        container.splice(container.findIndex((el) => el.id === action.payload), 1);
+      }
+      if (!findElement(state.elements, state.selectedElementId)) {
+        state.selectedElementId = null;
+      }
+    },
+    selectElement: (state, action) => {
+      state.selectedElementId = action.payload;
+    },
+    /** Reorders within one list: the canvas, or a single column when parentId and columnId are given. */
+    moveElement: (state, action) => {
+      var _a;
+      const { dragIndex, hoverIndex, parentId, columnId } = action.payload;
+      const list = parentId && columnId ? (_a = findColumn(state.elements, parentId, columnId)) == null ? void 0 : _a.elements : state.elements;
+      if (!(list == null ? void 0 : list[dragIndex])) return;
+      saveHistory(state);
+      const [dragElement] = list.splice(dragIndex, 1);
+      list.splice(hoverIndex, 0, dragElement);
+    },
+    setViewMode: (state, action) => {
+      state.viewMode = action.payload;
+    },
+    updateCanvasSettings: (state, action) => {
+      saveHistory(state);
+      state.canvasSettings = __spreadValues(__spreadValues({}, state.canvasSettings), action.payload);
+    }
+  }
+});
 function saveHistory(state) {
   state.history.past.push({
     elements: state.elements,
@@ -117,7 +247,7 @@ function getDefaultContent(type) {
     case "button":
       return { label: "Click Me", url: "#" };
     case "image":
-      return { url: "https://via.placeholder.com/300x200", alt: "Placeholder" };
+      return { url: "", alt: "" };
     case "divider":
       return {};
     case "social":
@@ -151,7 +281,7 @@ function getDefaultContent(type) {
       };
     case "product":
       return {
-        imageUrl: "https://via.placeholder.com/300x300",
+        imageUrl: "",
         text: "Amazing Product Title",
         price: "99.99",
         currency: "$",
@@ -161,7 +291,7 @@ function getDefaultContent(type) {
     case "video":
       return {
         url: "#",
-        thumbnailUrl: "https://via.placeholder.com/600x337.png?text=Video+Thumbnail",
+        thumbnailUrl: "",
         alt: "Watch Video"
       };
     case "countdown":
@@ -201,163 +331,8 @@ function getDefaultStyle(type) {
       return base;
   }
 }
-var import_toolkit, import_uuid, initialState, editorSlice, addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, setViewMode, undo, redo, loadState, editorSlice_default;
-var init_editorSlice = __esm({
-  "src/store/editorSlice.ts"() {
-    "use strict";
-    import_toolkit = require("@reduxjs/toolkit");
-    import_uuid = require("uuid");
-    initialState = {
-      elements: [],
-      selectedElementId: null,
-      viewMode: "desktop",
-      canvasSettings: {
-        width: 600,
-        backgroundColor: "#ffffff",
-        fontFamily: "Arial, sans-serif",
-        textColor: "#000000",
-        linkColor: "#007bff",
-        lineHeight: "1.5"
-      },
-      history: {
-        past: [],
-        future: []
-      }
-    };
-    editorSlice = (0, import_toolkit.createSlice)({
-      name: "editor",
-      initialState,
-      reducers: {
-        undo: (state) => {
-          if (state.history.past.length > 0) {
-            const previous = state.history.past[state.history.past.length - 1];
-            const newPast = state.history.past.slice(0, -1);
-            state.history.future.unshift({
-              elements: state.elements,
-              selectedElementId: state.selectedElementId,
-              canvasSettings: state.canvasSettings
-            });
-            state.elements = previous.elements;
-            state.selectedElementId = previous.selectedElementId;
-            state.canvasSettings = previous.canvasSettings;
-            state.history.past = newPast;
-          }
-        },
-        redo: (state) => {
-          if (state.history.future.length > 0) {
-            const next = state.history.future[0];
-            const newFuture = state.history.future.slice(1);
-            state.history.past.push({
-              elements: state.elements,
-              selectedElementId: state.selectedElementId,
-              canvasSettings: state.canvasSettings
-            });
-            state.elements = next.elements;
-            state.selectedElementId = next.selectedElementId;
-            state.canvasSettings = next.canvasSettings;
-            state.history.future = newFuture;
-          }
-        },
-        addElement: (state, action) => {
-          var _a;
-          saveHistory(state);
-          const newElement = {
-            id: (0, import_uuid.v4)(),
-            type: action.payload.type,
-            content: getDefaultContent(action.payload.type),
-            style: getDefaultStyle(action.payload.type)
-          };
-          const { parentId, columnId, index } = action.payload;
-          if (parentId && columnId) {
-            (_a = findColumn(state.elements, parentId, columnId)) == null ? void 0 : _a.elements.push(newElement);
-          } else {
-            if (index !== void 0 && index >= 0) {
-              state.elements.splice(index, 0, newElement);
-            } else {
-              state.elements.push(newElement);
-            }
-          }
-          state.selectedElementId = newElement.id;
-        },
-        loadState: (state, action) => {
-          state.elements = action.payload.elements;
-          state.canvasSettings = action.payload.canvasSettings;
-          state.history = { past: [], future: [] };
-          state.selectedElementId = null;
-        },
-        updateElement: (state, action) => {
-          saveHistory(state);
-          const element = findElement(state.elements, action.payload.id);
-          if (element) {
-            Object.assign(element, action.payload.changes);
-          }
-        },
-        removeElement: (state, action) => {
-          saveHistory(state);
-          const container = findContainer(state.elements, action.payload);
-          if (container) {
-            container.splice(container.findIndex((el) => el.id === action.payload), 1);
-          }
-          if (!findElement(state.elements, state.selectedElementId)) {
-            state.selectedElementId = null;
-          }
-        },
-        selectElement: (state, action) => {
-          state.selectedElementId = action.payload;
-        },
-        /** Reorders within one list: the canvas, or a single column when parentId and columnId are given. */
-        moveElement: (state, action) => {
-          var _a;
-          const { dragIndex, hoverIndex, parentId, columnId } = action.payload;
-          const list = parentId && columnId ? (_a = findColumn(state.elements, parentId, columnId)) == null ? void 0 : _a.elements : state.elements;
-          if (!(list == null ? void 0 : list[dragIndex])) return;
-          saveHistory(state);
-          const [dragElement] = list.splice(dragIndex, 1);
-          list.splice(hoverIndex, 0, dragElement);
-        },
-        setViewMode: (state, action) => {
-          state.viewMode = action.payload;
-        },
-        updateCanvasSettings: (state, action) => {
-          saveHistory(state);
-          state.canvasSettings = __spreadValues(__spreadValues({}, state.canvasSettings), action.payload);
-        }
-      }
-    });
-    ({ addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, setViewMode, undo, redo, loadState } = editorSlice.actions);
-    editorSlice_default = editorSlice.reducer;
-  }
-});
-
-// src/index.ts
-var index_exports = {};
-__export(index_exports, {
-  EmailEditor: () => EmailEditor,
-  SAMPLE_TEMPLATES: () => SAMPLE_TEMPLATES,
-  SignupFormBuilder: () => SignupFormBuilder,
-  addElement: () => addElement,
-  cn: () => cn,
-  findElement: () => findElement,
-  generateHtml: () => generateHtml,
-  loadState: () => loadState,
-  moveElement: () => moveElement,
-  redo: () => redo,
-  removeElement: () => removeElement,
-  selectElement: () => selectElement,
-  setViewMode: () => setViewMode,
-  undo: () => undo,
-  updateCanvasSettings: () => updateCanvasSettings,
-  updateElement: () => updateElement
-});
-module.exports = __toCommonJS(index_exports);
-
-// src/components/EmailEditor.tsx
-var import_react12 = __toESM(require("react"));
-var import_react_redux6 = require("react-redux");
-
-// src/store/index.ts
-var import_toolkit3 = require("@reduxjs/toolkit");
-init_editorSlice();
+var { addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, setViewMode, undo, redo, loadState } = editorSlice.actions;
+var editorSlice_default = editorSlice.reducer;
 
 // src/store/formEditorSlice.ts
 var import_toolkit2 = require("@reduxjs/toolkit");
@@ -605,12 +580,18 @@ var {
 var formEditorSlice_default = formEditorSlice.reducer;
 
 // src/store/index.ts
-var store = (0, import_toolkit3.configureStore)({
-  reducer: {
-    editor: editorSlice_default,
-    formEditor: formEditorSlice_default
-  }
+var rootReducer = (0, import_toolkit3.combineReducers)({
+  editor: editorSlice_default,
+  formEditor: formEditorSlice_default
 });
+function createEditorStore(design) {
+  const blank = rootReducer(void 0, { type: "@@init" });
+  return (0, import_toolkit3.configureStore)({
+    reducer: rootReducer,
+    preloadedState: design ? __spreadProps(__spreadValues({}, blank), { editor: __spreadProps(__spreadValues({}, blank.editor), { elements: design.elements, canvasSettings: design.canvasSettings }) }) : blank
+  });
+}
+var store = createEditorStore();
 
 // src/components/EmailEditor.tsx
 var import_react_dnd5 = require("react-dnd");
@@ -761,9 +742,10 @@ function renderElement(el) {
                     </a>
                 </div>`;
     case "image":
+      if (!el.content.url) return "";
       return `
-                <div class="${mobileClass}" style="text-align: ${el.style.textAlign || "center"}; padding: 0;">
-                    <img src="${el.content.url}" alt="${el.content.alt || ""}" style="max-width: 100%; height: auto; display: block; border: 0;" />
+                <div class="${mobileClass}" style="text-align: ${el.style.textAlign || "center"}; padding: ${el.style.padding || "0"};${el.style.backgroundColor ? ` background-color: ${el.style.backgroundColor};` : ""}">
+                    <img src="${el.content.url}" alt="${el.content.alt || ""}" style="max-width: 100%; height: auto; display: inline-block; vertical-align: middle; border: 0;" />
                 </div>`;
     case "divider":
       return `<div class="${mobileClass}" style="padding: ${el.style.padding || "10px 0"};">
@@ -780,11 +762,11 @@ function renderElement(el) {
     case "product":
       return `
                  <table width="100%" border="0" cellpadding="0" cellspacing="0" class="${mobileClass}" style="${styleString}">
-                    <tr>
+                    ${el.content.imageUrl ? `<tr>
                         <td align="center" style="padding-bottom: 16px;">
                             <img src="${el.content.imageUrl}" alt="${el.content.text}" style="max-width: 100%; height: auto; display: block; border: 0;" />
                         </td>
-                    </tr>
+                    </tr>` : ""}
                     <tr>
                         <td align="center" style="padding-bottom: 8px;">
                             <h3 style="margin: 0; font-size: 18px; font-weight: bold; color: inherit;">${el.content.text}</h3>
@@ -805,6 +787,7 @@ function renderElement(el) {
                  </table>
             `;
     case "video":
+      if (!el.content.thumbnailUrl) return "";
       return `
                 <div class="${mobileClass}" style="text-align: center; position: relative;">
                     <a href="${el.content.url}" target="_blank" style="display: block; position: relative; text-decoration: none;">
@@ -905,9 +888,6 @@ function generateHtml(state) {
 </html>
     `;
 }
-
-// src/components/layout/Header.tsx
-init_editorSlice();
 
 // src/components/ui/PreviewModal.tsx
 var import_react = require("react");
@@ -1269,7 +1249,8 @@ function scrapeContent(state) {
 
 // src/components/layout/Header.tsx
 var import_jsx_runtime9 = require("react/jsx-runtime");
-var Header = ({ onSave, onLoad, onSendTestEmail, aiFeatures }) => {
+var Header = ({ onSave, onLoad, onSendTestEmail, aiFeatures, options = {} }) => {
+  const { title = "MailBuilder", showName = true, showTemplates = true, showSave = true, showExport = true } = options;
   const dispatch = (0, import_react_redux.useDispatch)();
   const editorState = (0, import_react_redux.useSelector)((state) => state.editor);
   const { past, future } = editorState.history;
@@ -1325,12 +1306,12 @@ var Header = ({ onSave, onLoad, onSendTestEmail, aiFeatures }) => {
   return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
     /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("header", { className: "h-16 border-b flex items-center justify-between px-6 sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60", children: [
       /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "flex items-center gap-4", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "flex items-center gap-2", children: [
+        title && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "flex items-center gap-2", children: [
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_lucide_react5.Mail, { size: 18 }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "font-semibold text-lg tracking-tight", children: "MailBuilder" })
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("span", { className: "font-semibold text-lg tracking-tight", children: title })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Separator, { orientation: "vertical", className: "h-6 mx-2" }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        title && showName && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Separator, { orientation: "vertical", className: "h-6 mx-2" }),
+        showName && /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
           Input,
           {
             type: "text",
@@ -1340,11 +1321,13 @@ var Header = ({ onSave, onLoad, onSendTestEmail, aiFeatures }) => {
         )
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "flex items-center gap-2", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Button, { variant: "outline", size: "sm", onClick: () => setIsTemplatesOpen(true), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_lucide_react5.FileText, { size: 16, className: "mr-2" }),
-          "Templates"
-        ] }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Separator, { orientation: "vertical", className: "h-6 mx-2" }),
+        showTemplates && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: "flex items-center gap-2", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Button, { variant: "outline", size: "sm", onClick: () => setIsTemplatesOpen(true), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_lucide_react5.FileText, { size: 16, className: "mr-2" }),
+            "Templates"
+          ] }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Separator, { orientation: "vertical", className: "h-6 mx-2" })
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: "flex items-center mr-2", children: [
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { variant: "ghost", size: "icon", title: "Undo", onClick: handleUndo, disabled: past.length === 0, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_lucide_react5.Undo, { size: 16, className: "text-muted-foreground" }) }),
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Button, { variant: "ghost", size: "icon", title: "Redo", onClick: handleRedo, disabled: future.length === 0, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_lucide_react5.Redo, { size: 16, className: "text-muted-foreground" }) })
@@ -1407,11 +1390,11 @@ var Header = ({ onSave, onLoad, onSendTestEmail, aiFeatures }) => {
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Button, { variant: "outline", size: "sm", className: "hidden sm:flex gap-2", onClick: handleSave, children: [
+        showSave && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Button, { variant: "outline", size: "sm", className: "hidden sm:flex gap-2", onClick: handleSave, children: [
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_lucide_react5.Save, { size: 16 }),
           "Save"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Button, { size: "sm", className: "gap-2", onClick: handleExport, children: [
+        showExport && /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(Button, { size: "sm", className: "gap-2", onClick: handleExport, children: [
           /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_lucide_react5.Download, { size: 16 }),
           "Export"
         ] })
@@ -1595,7 +1578,6 @@ var ToolsPanel = () => {
 // src/components/layout/PropertiesPanel.tsx
 var import_react10 = __toESM(require("react"));
 var import_react_redux2 = require("react-redux");
-init_editorSlice();
 var import_lucide_react10 = require("lucide-react");
 
 // src/components/layout/SpacingControl.tsx
@@ -1689,6 +1671,7 @@ var ImageGalleryModal = ({
   const [images, setImages] = (0, import_react7.useState)([]);
   const [isLoading, setIsLoading] = (0, import_react7.useState)(false);
   const [isUploading, setIsUploading] = (0, import_react7.useState)(false);
+  const [uploadError, setUploadError] = (0, import_react7.useState)(null);
   const fileInputRef = (0, import_react7.useRef)(null);
   (0, import_react7.useEffect)(() => {
     if (isOpen && fetchImages) {
@@ -1707,6 +1690,8 @@ var ImageGalleryModal = ({
     var _a;
     const file = (_a = e.target.files) == null ? void 0 : _a[0];
     if (!file || !onUpload) return;
+    e.target.value = "";
+    setUploadError(null);
     setIsUploading(true);
     try {
       const url = await onUpload(file);
@@ -1714,7 +1699,7 @@ var ImageGalleryModal = ({
       onSelect(url);
     } catch (error) {
       console.error("Upload failed", error);
-      alert("Upload failed");
+      setUploadError(error instanceof Error && error.message ? error.message : "Upload failed. Please try again.");
     } finally {
       setIsUploading(false);
     }
@@ -1753,6 +1738,7 @@ var ImageGalleryModal = ({
         /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Button, { variant: "ghost", size: "icon", onClick: onClose, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(import_lucide_react7.X, { size: 20 }) })
       ] })
     ] }),
+    uploadError && /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("p", { role: "alert", className: "border-b px-6 py-3 text-sm text-destructive", children: uploadError }),
     /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "flex-1 overflow-y-auto p-6 bg-muted/10", children: isLoading ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "flex items-center justify-center h-full", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(import_lucide_react7.Loader2, { className: "h-8 w-8 animate-spin text-muted-foreground" }) }) : images.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4", children: images.map((url, i) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
       "div",
       {
@@ -2380,7 +2366,7 @@ var PropertiesPanel = ({ onUploadImage, onFetchImages, mergeTags, aiFeatures }) 
             onGenerateImage: (aiFeatures == null ? void 0 : aiFeatures.onImageConnect) ? () => setAiImageCallback(() => (url) => handleContentChange("url", url)) : void 0
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "rounded-lg border bg-muted/20 p-4 flex items-center justify-center min-h-[120px]", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+        selectedElement.content.url && /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "rounded-lg border bg-muted/20 p-4 flex items-center justify-center min-h-[120px]", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
           "img",
           {
             src: selectedElement.content.url,
@@ -2638,19 +2624,16 @@ var PropertiesPanel = ({ onUploadImage, onFetchImages, mergeTags, aiFeatures }) 
 // src/components/editor/Canvas.tsx
 var import_react_dnd4 = require("react-dnd");
 var import_react_redux5 = require("react-redux");
-init_editorSlice();
 
 // src/components/editor/CanvasElement.tsx
 var import_react11 = require("react");
 var import_react_dnd3 = require("react-dnd");
 var import_react_redux4 = require("react-redux");
-init_editorSlice();
 var import_lucide_react11 = require("lucide-react");
 
 // src/components/editor/ColumnDropZone.tsx
 var import_react_dnd2 = require("react-dnd");
 var import_react_redux3 = require("react-redux");
-init_editorSlice();
 var import_jsx_runtime18 = require("react/jsx-runtime");
 var ColumnDropZone = ({ parentId, columnId, elements }) => {
   const dispatch = (0, import_react_redux3.useDispatch)();
@@ -2683,6 +2666,10 @@ var ColumnDropZone = ({ parentId, columnId, elements }) => {
 
 // src/components/editor/CanvasElement.tsx
 var import_jsx_runtime19 = require("react/jsx-runtime");
+var EmptyImage = ({ label }) => /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "flex w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground text-sm", style: { minHeight: "140px" }, children: [
+  /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(import_lucide_react11.Image, { size: 24, "aria-hidden": "true" }),
+  label
+] });
 var EditableText = ({
   initialText,
   onChange,
@@ -2767,6 +2754,7 @@ var CanvasElement = ({ element, index, parentId, columnId }) => {
   drag(drop(ref));
   const handleClick = (e) => {
     e.stopPropagation();
+    if (e.target.closest("a")) e.preventDefault();
     if (isSelected && element.type === "text") {
       setIsEditing(true);
     }
@@ -2795,9 +2783,18 @@ var CanvasElement = ({ element, index, parentId, columnId }) => {
           }
         );
       case "button":
-        return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("a", { href: element.content.url, style: { display: "block", textDecoration: "none", color: "inherit" }, children: element.content.label });
+        return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("a", { href: element.content.url, style: {
+          display: "inline-block",
+          backgroundColor: element.style.backgroundColor,
+          color: element.style.color,
+          padding: "12px 24px",
+          textDecoration: "none",
+          borderRadius: element.style.borderRadius || "4px",
+          fontWeight: "bold"
+        }, children: element.content.label });
       case "image":
-        return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("img", { src: element.content.url, alt: element.content.alt, style: { maxWidth: "100%", display: "block" } });
+        if (!element.content.url) return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(EmptyImage, { label: "Choose an image" });
+        return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("img", { src: element.content.url, alt: element.content.alt, style: { maxWidth: "100%", display: "inline-block", verticalAlign: "middle" } });
       case "divider":
         return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("hr", { style: {
           borderTopWidth: element.style.borderTopWidth || "1px",
@@ -2828,7 +2825,8 @@ var CanvasElement = ({ element, index, parentId, columnId }) => {
         ] });
       case "product":
         return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "flex flex-col items-center", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+          !element.content.imageUrl && /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: "w-full mb-4", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(EmptyImage, { label: "Choose a product image" }) }),
+          element.content.imageUrl && /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
             "img",
             {
               src: element.content.imageUrl,
@@ -2857,6 +2855,7 @@ var CanvasElement = ({ element, index, parentId, columnId }) => {
           }, children: element.content.label })
         ] });
       case "video":
+        if (!element.content.thumbnailUrl) return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(EmptyImage, { label: "Choose a video thumbnail" });
         return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: "relative group/video cursor-pointer", children: [
           /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
             "img",
@@ -2890,7 +2889,8 @@ var CanvasElement = ({ element, index, parentId, columnId }) => {
         return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { children: "Unknown Element" });
     }
   };
-  const finalStyle = isMobile && element.style.mobile ? __spreadValues(__spreadValues({}, element.style), element.style.mobile) : element.style;
+  const mergedStyle = isMobile && element.style.mobile ? __spreadValues(__spreadValues({}, element.style), element.style.mobile) : element.style;
+  const finalStyle = element.type === "button" ? { textAlign: mergedStyle.textAlign || "center", padding: mergedStyle.padding || "10px" } : mergedStyle;
   const handleAddSection = (e) => {
     e.stopPropagation();
     dispatch(addElement({ type: "section", index: index + 1 }));
@@ -2965,6 +2965,7 @@ var Canvas = () => {
     "main",
     {
       className: "flex-1 bg-slate-100/50 p-10 overflow-y-auto flex justify-center relative z-0",
+      style: { backgroundColor: canvasSettings.backgroundColor },
       onClick: handleBackgroundClick,
       children: /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "flex flex-col items-center w-full max-w-[1200px] py-12", children: [
         /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: "text-[10px] text-slate-400 mb-3 font-medium uppercase tracking-widest bg-white/50 px-3 py-1 rounded-full border border-slate-200/50 backdrop-blur-sm", children: [
@@ -2982,7 +2983,8 @@ var Canvas = () => {
             `,
             style: {
               width: canvasWidth,
-              backgroundColor: canvasSettings.backgroundColor,
+              // The exported email is a white sheet on the background colour
+              backgroundColor: "#ffffff",
               fontFamily: canvasSettings.fontFamily,
               color: canvasSettings.textColor,
               lineHeight: canvasSettings.lineHeight,
@@ -3010,13 +3012,28 @@ var Canvas = () => {
 var import_jsx_runtime21 = require("react/jsx-runtime");
 var EditorLayout = ({ props }) => {
   const dispatch = (0, import_react_redux6.useDispatch)();
+  const { initialState: initialState3, onChange } = props;
+  const elements = (0, import_react_redux6.useSelector)((state) => state.editor.elements);
+  const canvasSettings = (0, import_react_redux6.useSelector)((state) => state.editor.canvasSettings);
+  const loaded = import_react12.default.useRef(initialState3);
   import_react12.default.useEffect(() => {
-    if (props.initialState) {
-      Promise.resolve().then(() => (init_editorSlice(), editorSlice_exports)).then(({ loadState: loadState2 }) => {
-        dispatch(loadState2(props.initialState));
-      });
+    if (initialState3 && initialState3 !== loaded.current) {
+      loaded.current = initialState3;
+      dispatch(loadState(initialState3));
     }
-  }, [props.initialState, dispatch]);
+  }, [initialState3, dispatch]);
+  const onChangeRef = import_react12.default.useRef(onChange);
+  import_react12.default.useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  const reported = import_react12.default.useRef({ elements, canvasSettings });
+  import_react12.default.useEffect(() => {
+    var _a;
+    const last = reported.current;
+    if (last.elements === elements && last.canvasSettings === canvasSettings) return;
+    reported.current = { elements, canvasSettings };
+    (_a = onChangeRef.current) == null ? void 0 : _a.call(onChangeRef, { elements, canvasSettings, selectedElementId: null, history: { past: [], future: [] } });
+  }, [elements, canvasSettings]);
   return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "flex flex-col h-full w-full overflow-hidden bg-background text-foreground", children: [
     /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
       Header,
@@ -3024,7 +3041,8 @@ var EditorLayout = ({ props }) => {
         onSave: props.onSave,
         onLoad: props.onLoad,
         onSendTestEmail: props.onSendTestEmail,
-        aiFeatures: props.aiFeatures
+        aiFeatures: props.aiFeatures,
+        options: props.header
       }
     ),
     /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: "flex flex-1 overflow-hidden relative", children: [
@@ -3043,7 +3061,8 @@ var EditorLayout = ({ props }) => {
   ] });
 };
 var EmailEditor = (props) => {
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_redux6.Provider, { store, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_dnd5.DndProvider, { backend: import_react_dnd_html5_backend.HTML5Backend, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "enb-root", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(EditorLayout, { props }) }) }) });
+  const [store2] = import_react12.default.useState(() => createEditorStore(props.initialState));
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_redux6.Provider, { store: store2, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(import_react_dnd5.DndProvider, { backend: import_react_dnd_html5_backend.HTML5Backend, children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: "enb-root", children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(EditorLayout, { props }) }) }) });
 };
 
 // src/components/SignupFormBuilder.tsx
@@ -3825,9 +3844,6 @@ var SAMPLE_TEMPLATES = [
     }
   }
 ];
-
-// src/index.ts
-init_editorSlice();
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   EmailEditor,

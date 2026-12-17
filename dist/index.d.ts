@@ -139,9 +139,22 @@ interface EditorState {
     };
 }
 
+interface HeaderOptions {
+    /** Name shown at the top left. Pass null to hide it. Default "MailBuilder". */
+    title?: string | null;
+    showName?: boolean;
+    showTemplates?: boolean;
+    showSave?: boolean;
+    showExport?: boolean;
+}
+
 interface EmailEditorProps {
     initialState?: EditorState | null;
     onSave?: (data: any) => Promise<void>;
+    /** Called after each design change, without undo history. Use it to run your own save button. */
+    onChange?: (design: EditorState) => void;
+    /** Rename the header or hide parts your app provides itself. */
+    header?: HeaderOptions;
     onLoad?: () => Promise<any[]>;
     onUploadImage?: (file: File) => Promise<string>;
     onFetchImages?: () => Promise<string[]>;

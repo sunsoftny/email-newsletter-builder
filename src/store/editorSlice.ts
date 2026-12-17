@@ -173,7 +173,7 @@ function getDefaultContent(type: EditorElement['type']) {
     switch (type) {
         case 'text': return { text: 'Edit this text' };
         case 'button': return { label: 'Click Me', url: '#' };
-        case 'image': return { url: 'https://via.placeholder.com/300x200', alt: 'Placeholder' };
+        case 'image': return { url: '', alt: '' };
         case 'divider': return {};
         case 'social': return {
             socialLinks: [
@@ -201,7 +201,7 @@ function getDefaultContent(type: EditorElement['type']) {
             ]
         };
         case 'product': return {
-            imageUrl: 'https://via.placeholder.com/300x300',
+            imageUrl: '',
             text: 'Amazing Product Title',
             price: '99.99',
             currency: '$',
@@ -210,7 +210,7 @@ function getDefaultContent(type: EditorElement['type']) {
         };
         case 'video': return {
             url: '#',
-            thumbnailUrl: 'https://via.placeholder.com/600x337.png?text=Video+Thumbnail',
+            thumbnailUrl: '',
             alt: 'Watch Video'
         };
         case 'countdown': return {

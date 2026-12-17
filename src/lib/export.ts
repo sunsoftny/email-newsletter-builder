@@ -56,9 +56,10 @@ function renderElement(el: any): string {
                     </a>
                 </div>`;
         case 'image':
+            if (!el.content.url) return '';
             return `
-                <div class="${mobileClass}" style="text-align: ${el.style.textAlign || 'center'}; padding: 0;">
-                    <img src="${el.content.url}" alt="${el.content.alt || ''}" style="max-width: 100%; height: auto; display: block; border: 0;" />
+                <div class="${mobileClass}" style="text-align: ${el.style.textAlign || 'center'}; padding: ${el.style.padding || '0'};${el.style.backgroundColor ? ` background-color: ${el.style.backgroundColor};` : ''}">
+                    <img src="${el.content.url}" alt="${el.content.alt || ''}" style="max-width: 100%; height: auto; display: inline-block; vertical-align: middle; border: 0;" />
                 </div>`;
         case 'divider':
             return `<div class="${mobileClass}" style="padding: ${el.style.padding || '10px 0'};">
@@ -75,11 +76,11 @@ function renderElement(el: any): string {
         case 'product':
             return `
                  <table width="100%" border="0" cellpadding="0" cellspacing="0" class="${mobileClass}" style="${styleString}">
-                    <tr>
+                    ${el.content.imageUrl ? `<tr>
                         <td align="center" style="padding-bottom: 16px;">
                             <img src="${el.content.imageUrl}" alt="${el.content.text}" style="max-width: 100%; height: auto; display: block; border: 0;" />
                         </td>
-                    </tr>
+                    </tr>` : ''}
                     <tr>
                         <td align="center" style="padding-bottom: 8px;">
                             <h3 style="margin: 0; font-size: 18px; font-weight: bold; color: inherit;">${el.content.text}</h3>
@@ -100,6 +101,7 @@ function renderElement(el: any): string {
                  </table>
             `;
         case 'video':
+            if (!el.content.thumbnailUrl) return '';
             return `
                 <div class="${mobileClass}" style="text-align: center; position: relative;">
                     <a href="${el.content.url}" target="_blank" style="display: block; position: relative; text-decoration: none;">

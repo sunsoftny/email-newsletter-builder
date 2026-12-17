@@ -483,7 +483,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
                             onGenerateImage={aiFeatures?.onImageConnect ? () => setAiImageCallback(() => (url: string) => handleContentChange('url', url)) : undefined}
                         />
 
-                        <div className="rounded-lg border bg-muted/20 p-4 flex items-center justify-center min-h-[120px]">
+                        {selectedElement.content.url && <div className="rounded-lg border bg-muted/20 p-4 flex items-center justify-center min-h-[120px]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={selectedElement.content.url}
@@ -491,7 +491,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
                                 alt="preview"
                                 onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/150?text=Invalid+Image'; }}
                             />
-                        </div>
+                        </div>}
                         <div className="grid gap-2">
                             <Label>Alt Text</Label>
                             <Input

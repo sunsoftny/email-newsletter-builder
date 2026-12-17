@@ -33,6 +33,7 @@ export const Canvas = () => {
     return (
         <main
             className="flex-1 bg-slate-100/50 p-10 overflow-y-auto flex justify-center relative z-0"
+            style={{ backgroundColor: canvasSettings.backgroundColor }}
             onClick={handleBackgroundClick}
         >
             <div className="flex flex-col items-center w-full max-w-[1200px] py-12">
@@ -50,7 +51,8 @@ export const Canvas = () => {
             `}
                     style={{
                         width: canvasWidth,
-                        backgroundColor: canvasSettings.backgroundColor,
+                        // The exported email is a white sheet on the background colour
+                        backgroundColor: '#ffffff',
                         fontFamily: canvasSettings.fontFamily,
                         color: canvasSettings.textColor,
                         lineHeight: canvasSettings.lineHeight,

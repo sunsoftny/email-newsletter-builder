@@ -3,6 +3,10 @@
 @import "tailwindcss";
 
 @layer base {
+  /* Tailwind 4 borders default to the text colour */
+  *, ::before, ::after {
+    border-color: hsl(var(--border));
+  }
   :root {
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;

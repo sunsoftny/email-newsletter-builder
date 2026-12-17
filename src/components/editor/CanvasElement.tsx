@@ -5,9 +5,17 @@ import { useDrag, useDrop } from 'react-dnd';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectElement, moveElement, removeElement, updateElement, addElement } from '@/store/editorSlice';
 import { RootState } from '@/store';
-import { Trash2, Facebook, Twitter, Instagram, Linkedin, Share2 } from 'lucide-react';
+import { Trash2, Image as ImageIcon, Facebook, Twitter, Instagram, Linkedin, Share2 } from 'lucide-react';
 import { ColumnDropZone } from './ColumnDropZone';
 import { formatEndDate } from '@/lib/utils';
+
+// Shown until an image is chosen. The exported email leaves it out.
+const EmptyImage = ({ label }: { label: string }) => (
+    <div className="flex w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground text-sm" style={{ minHeight: '140px' }}>
+        <ImageIcon size={24} aria-hidden="true" />
+        {label}
+    </div>
+);
 
 // Helper for Inline Text Editing
 const EditableText = ({
@@ -127,6 +135,8 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index, pa
 
     const handleClick = (e: React.MouseEvent) => {
         e.stopPropagation();
+        // Links in the design are for the reader. Following one here would leave the page and lose the work.
+        if ((e.target as Element).closest('a')) e.preventDefault();
         // If already selected and is text, enter edit mode
         if (isSelected && element.type === 'text') {
             setIsEditing(true);
@@ -157,10 +167,19 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index, pa
                     onToggleEdit={setIsEditing}
                 />;
             case 'button':
-                return <a href={element.content.url} style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>{element.content.label}</a>;
+                return <a href={element.content.url} style={{
+                    display: 'inline-block',
+                    backgroundColor: element.style.backgroundColor,
+                    color: element.style.color,
+                    padding: '12px 24px',
+                    textDecoration: 'none',
+                    borderRadius: element.style.borderRadius || '4px',
+                    fontWeight: 'bold'
+                }}>{element.content.label}</a>;
             case 'image':
+                if (!element.content.url) return <EmptyImage label="Choose an image" />;
                 // eslint-disable-next-line @next/next/no-img-element
-                return <img src={element.content.url} alt={element.content.alt} style={{ maxWidth: '100%', display: 'block' }} />;
+                return <img src={element.content.url} alt={element.content.alt} style={{ maxWidth: '100%', display: 'inline-block', verticalAlign: 'middle' }} />;
             case 'divider':
                 return <hr style={{
                     borderTopWidth: element.style.borderTopWidth || '1px',
@@ -191,8 +210,9 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index, pa
             case 'product':
                 return (
                     <div className="flex flex-col items-center">
+                        {!element.content.imageUrl && <div className="w-full mb-4"><EmptyImage label="Choose a product image" /></div>}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        {element.content.imageUrl && <img
                             src={element.content.imageUrl}
                             alt={element.content.text}
                             style={{
@@ -201,7 +221,7 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index, pa
                                 objectFit: 'contain',
                                 marginBottom: '16px'
                             }}
-                        />
+                        />}
                         <h3 style={{ margin: '0 0 8px 0', fontFamily: 'inherit', fontSize: '18px', fontWeight: 'bold' }}>{element.content.text}</h3>
                         <p style={{ margin: '0 0 16px 0', fontSize: '16px', color: '#666' }}>
                             {element.content.currency}{element.content.price}
@@ -220,6 +240,7 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index, pa
                     </div>
                 );
             case 'video':
+                if (!element.content.thumbnailUrl) return <EmptyImage label="Choose a video thumbnail" />;
                 return (
                     <div className="relative group/video cursor-pointer">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -266,9 +287,13 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index, pa
     };
 
 
-    const finalStyle = isMobile && element.style.mobile
+    const mergedStyle = isMobile && element.style.mobile
         ? { ...element.style, ...element.style.mobile }
         : element.style;
+    // As exported: the row positions the button, and the colours belong to the button itself
+    const finalStyle = element.type === 'button'
+        ? { textAlign: mergedStyle.textAlign || 'center', padding: mergedStyle.padding || '10px' }
+        : mergedStyle;
 
     const handleAddSection = (e: React.MouseEvent) => {
         e.stopPropagation();
