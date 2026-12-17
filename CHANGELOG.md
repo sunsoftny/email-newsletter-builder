@@ -4,6 +4,7 @@
 
 - **Social links block** (`social`): up to 8 links to Facebook, Instagram, LinkedIn, X, YouTube, TikTok, GitHub or a website, rendered as a row of named links ("Instagram · LinkedIn · X"), left or centred. Text links rather than icons, so they show with images off and read well in screen readers. In the plain-text version, one "Network: URL" line each.
 - `SOCIAL_NETWORKS`, `SOCIAL_LABELS` and `MAX_SOCIAL_LINKS` are exported.
+- Fixed: clicking a palette block or "Add block" with nothing selected added it after the footer in the stored order (the canvas still showed the footer last). New blocks now always go above the footer, as dragging already did.
 
 Stored blocks from 2.0 render exactly as before.
 

@@ -39,6 +39,14 @@ describe("NewsletterEditor", () => {
     expect(screen.getByRole("group", { name: "Divider block, selected" })).toBeInTheDocument();
   });
 
+  it("with nothing selected, inserts above the footer, which stays last", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("button", { name: "Divider" }));
+    expect(last().map((b) => b.type)).toEqual(["heading", "text", "divider", "footer"]);
+    await user.click(screen.getByRole("button", { name: "Add block" }));
+    expect(last().map((b) => b.type)).toEqual(["heading", "text", "divider", "text", "footer"]);
+  });
+
   it("refuses a second footer and more than the maximum", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: "Footer" }));
