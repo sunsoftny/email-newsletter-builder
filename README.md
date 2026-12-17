@@ -95,6 +95,22 @@ Text blocks and column text take `**bold**`, `*italic*` and `[label](https://lin
 
 In the editor, select text and use the Bold, Italic and Link buttons, or Ctrl/Cmd + B, I and K. A link selects its `https://` so you can paste the address over it.
 
+## Starting layouts
+
+`LAYOUTS` holds six newsletters to start from: Blank, Simple (the same blocks as `STARTER`), Product update, Monthly digest, Announcement and Event invitation. Each is `{ id, name, description, blocks }`. `LayoutPicker` shows them as a grid, each with a small sketch of its blocks, and hands back a copy of the one picked:
+
+```tsx
+import { LayoutPicker, NewsletterEditor, type Block } from "email-newsletter-builder";
+
+function NewNewsletter() {
+  const [blocks, setBlocks] = useState<Block[] | null>(null);
+  if (!blocks) return <LayoutPicker onPick={(layout) => setBlocks(layout.blocks)} />;
+  return <NewsletterEditor defaultValue={blocks} onChange={setBlocks} />;
+}
+```
+
+Pass `layouts` to offer your own set. Buttons in a layout start with `https://` as their link, so `blockProblem` asks for the real address before the newsletter can be saved. `LAYOUTS` is also exported from `email-newsletter-builder/render`.
+
 ## Building your own layout
 
 `NewsletterEditor` is the whole editor in one component. To lay it out yourself (your own panels, your own form controls around it), compose the parts:

@@ -125,6 +125,7 @@ function button(b: ButtonBlock) {
   const align = b.align ?? "left";
   const radius = int(b.radius, 0, 24, 6);
   const full = align === "full";
+  const centre = align === "center"; // align="center" for Outlook, auto margins for everything else
   const anchor =
     `<a href="${escapeHtml(link(b.url) ?? "#")}" style="display:${full ? "block" : "inline-block"};` +
     `padding:11px 20px;font-family:${FONT};font-size:15px;font-weight:600;` +
@@ -132,7 +133,7 @@ function button(b: ButtonBlock) {
   const width = full ? ' width="100%"' : "";
   return (
     `<table role="presentation" cellpadding="0" cellspacing="0"${width} ` +
-    `align="${align === "center" ? "center" : "left"}" style="margin:8px 0 20px 0;">` +
+    `align="${centre ? "center" : "left"}" style="margin:8px ${centre ? "auto" : 0} 20px ${centre ? "auto" : 0};">` +
     `<tr><td style="background:${color};border-radius:${radius}px;">${anchor}</td></tr></table>` +
     '<div style="clear:both;line-height:0;font-size:0;">&nbsp;</div>'
   );

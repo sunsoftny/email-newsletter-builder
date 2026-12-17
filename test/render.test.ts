@@ -110,6 +110,13 @@ describe("renderHtml", () => {
     expect(out).toContain('<td align="left" style="padding:0;"><a href="https://a.io" style="display:inline-block;"><img src="https://a.io/l.png" alt="" width="200" ');
   });
 
+  it("centres a centred button outside Outlook too", () => {
+    // align="center" alone is undone by an inline margin of 0 in browser-based clients.
+    const out = renderHtml([{ type: "button", label: "Go", url: "https://a.io", align: "center" }, { type: "button", label: "Left", url: "https://a.io" }]);
+    expect(out).toContain('align="center" style="margin:8px auto 20px auto;"');
+    expect(out).toContain('align="left" style="margin:8px 0 20px 0;"');
+  });
+
   it("picks readable button text", () => {
     expect(textColorFor("#f5f5f5")).toBe("#0e0e11");
     expect(textColorFor("#111111")).toBe("#ffffff");

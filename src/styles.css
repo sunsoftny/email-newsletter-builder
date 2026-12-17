@@ -378,3 +378,51 @@
 .enb-format-bar { display: flex; gap: 4px; }
 .enb-format-bar .enb-icon-button:hover { color: var(--enb-text); border-color: var(--enb-text-muted); }
 .enb-help code { font-family: var(--enb-font-mono, ui-monospace, monospace); font-size: 0.95em; }
+
+/* Starting layouts */
+.enb-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.enb-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--enb-border);
+  border-radius: var(--enb-radius);
+  background: var(--enb-bg);
+  color: var(--enb-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.enb-layout:hover, .enb-layout:focus-visible { border-color: var(--enb-accent); }
+.enb-layout:focus-visible { outline: 2px solid var(--enb-accent); outline-offset: 2px; }
+.enb-layout-name { margin-top: 8px; font-weight: 600; }
+.enb-layout-description { font-size: var(--enb-small); line-height: 18px; color: var(--enb-text-muted); }
+/* The sketch: a little white email, always light like the email itself. */
+.enb-sketch {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 150px;
+  overflow: hidden;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #e4e4e7;
+}
+.enb-sketch-block { display: block; flex: none; height: 4px; border-radius: 2px; background: #d4d4d8; }
+.enb-sketch-block[data-type="heading"] { height: 7px; width: 70%; background: #3f3f46; }
+.enb-sketch-block[data-type="heading"][data-level="2"] { height: 5px; width: 45%; background: #71717a; }
+.enb-sketch-block[data-type="text"] { height: 9px; background: repeating-linear-gradient(#d4d4d8 0 3px, transparent 3px 6px); }
+.enb-sketch-block[data-type="button"] { height: 10px; width: 34%; border-radius: 3px; background: #2a64e0; }
+.enb-sketch-block[data-type="button"][data-align="center"] { align-self: center; }
+.enb-sketch-block[data-type="button"][data-align="full"] { width: 100%; }
+.enb-sketch-block[data-type="image"] { height: 34px; background: #e4e4e7; }
+.enb-sketch-block[data-type="columns"] { display: flex; gap: 6px; height: 16px; background: none; }
+.enb-sketch-block[data-type="columns"] i { flex: 1; border-radius: 2px; background: repeating-linear-gradient(#d4d4d8 0 3px, transparent 3px 6px); }
+.enb-sketch-block[data-type="divider"] { height: 1px; background: #e4e4e7; }
+.enb-sketch-block[data-type="spacer"] { height: 2px; background: none; }
+.enb-sketch-block[data-type="social"] { height: 4px; width: 40%; align-self: center; background: #a1a1aa; }
+.enb-sketch-empty { flex: 1; border: 1px dashed #d4d4d8; border-radius: 3px; }
+.enb-sketch-footer { flex: none; margin-top: auto; height: 3px; width: 50%; align-self: center; border-radius: 2px; background: #e4e4e7; }
