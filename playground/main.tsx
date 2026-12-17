@@ -3,13 +3,15 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import "../src/styles.css";
-import { NewsletterEditor, renderHtml, renderText, STARTER, type Block } from "../src";
+import { LayoutPicker, NewsletterEditor, renderHtml, renderText, STARTER, type Block } from "../src";
 
-const views = ["Editor", "HTML preview", "HTML source", "Text", "JSON"] as const;
+const views = ["Layouts", "Editor", "HTML preview", "HTML source", "Text", "JSON"] as const;
 
 function Playground() {
   const [blocks, setBlocks] = useState<Block[]>(STARTER);
   const [view, setView] = useState<(typeof views)[number]>("Editor");
+  // The editor reads its blocks once, so a new layout remounts it (and starts a fresh history).
+  const [started, setStarted] = useState(0);
   return (
     <div className="playground">
       <header>
@@ -20,9 +22,21 @@ function Playground() {
           </button>
         ))}
       </header>
+      {view === "Layouts" && (
+        <div style={{ padding: 24, overflow: "auto" }}>
+          <LayoutPicker
+            onPick={(layout) => {
+              setBlocks(layout.blocks);
+              setStarted((n) => n + 1);
+              setView("Editor");
+            }}
+          />
+        </div>
+      )}
       {/* The editor stays mounted so its undo history survives switching views. */}
       <div hidden={view !== "Editor"} style={{ minHeight: 0 }}>
         <NewsletterEditor
+          key={started}
           defaultValue={blocks}
           onChange={setBlocks}
           // Images are read as data URLs here, so they show in the editor but not in the HTML
