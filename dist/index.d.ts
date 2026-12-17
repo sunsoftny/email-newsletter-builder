@@ -62,6 +62,10 @@ interface ElementStyle {
     height?: string;
     borderRadius?: string;
     border?: string;
+    backgroundImage?: string;
+    backgroundSize?: 'cover' | 'contain' | 'auto';
+    backgroundPosition?: 'center' | 'top' | 'bottom' | 'left' | 'right';
+    backgroundRepeat?: 'no-repeat' | 'repeat';
     flex?: string;
     mobile?: Partial<ElementStyle>;
     [key: string]: any;
@@ -122,10 +126,13 @@ interface AiFeatures {
         spamScore?: number;
     }>;
 }
+type ViewMode = 'desktop' | 'mobile';
 interface EditorState {
     elements: EditorElement[];
     selectedElementId: string | null;
     canvasSettings: CanvasSettings;
+    /** Which size the canvas shows. An editor setting only: it never affects the exported email. */
+    viewMode?: ViewMode;
     history: {
         past: any[];
         future: any[];
@@ -160,6 +167,8 @@ declare const SAMPLE_TEMPLATES: {
     data: EditorState;
 }[];
 
+/** Finds an element at any depth, including inside columns and sections. */
+declare function findElement(elements: EditorElement[], id: string | null): EditorElement | undefined;
 declare const addElement: _reduxjs_toolkit.ActionCreatorWithPayload<{
     type: EditorElement["type"];
     index?: number;
@@ -175,12 +184,15 @@ declare const selectElement: _reduxjs_toolkit.ActionCreatorWithPayload<string | 
 declare const moveElement: _reduxjs_toolkit.ActionCreatorWithPayload<{
     dragIndex: number;
     hoverIndex: number;
+    parentId?: string;
+    columnId?: string;
 }, "editor/moveElement">;
 declare const updateCanvasSettings: _reduxjs_toolkit.ActionCreatorWithPayload<Partial<CanvasSettings>, "editor/updateCanvasSettings">;
+declare const setViewMode: _reduxjs_toolkit.ActionCreatorWithPayload<ViewMode, "editor/setViewMode">;
 declare const undo: _reduxjs_toolkit.ActionCreatorWithoutPayload<"editor/undo">;
 declare const redo: _reduxjs_toolkit.ActionCreatorWithoutPayload<"editor/redo">;
 declare const loadState: _reduxjs_toolkit.ActionCreatorWithPayload<EditorState, "editor/loadState">;
 
 declare function cn(...inputs: ClassValue[]): string;
 
-export { type AiFeatures, type CanvasSettings, type Column, type EditorElement, type EditorState, type ElementStyle, type ElementType, EmailEditor, type EmailEditorProps, type FormBehavior, type FormEditorState, type FormSettings, type FormStep, type MergeTag, SAMPLE_TEMPLATES, SignupFormBuilder, type SocialItem, addElement, cn, generateHtml, loadState, moveElement, redo, removeElement, selectElement, undo, updateCanvasSettings, updateElement };
+export { type AiFeatures, type CanvasSettings, type Column, type EditorElement, type EditorState, type ElementStyle, type ElementType, EmailEditor, type EmailEditorProps, type FormBehavior, type FormEditorState, type FormSettings, type FormStep, type MergeTag, SAMPLE_TEMPLATES, SignupFormBuilder, type SocialItem, type ViewMode, addElement, cn, findElement, generateHtml, loadState, moveElement, redo, removeElement, selectElement, setViewMode, undo, updateCanvasSettings, updateElement };

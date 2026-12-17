@@ -8,7 +8,8 @@ import { CanvasElement } from './CanvasElement';
 
 export const Canvas = () => {
     const dispatch = useDispatch();
-    const { elements, canvasSettings } = useSelector((state: RootState) => state.editor);
+    const { elements, canvasSettings, viewMode } = useSelector((state: RootState) => state.editor);
+    const canvasWidth = viewMode === 'mobile' ? 375 : canvasSettings.width;
 
     const [{ isOver }, drop] = useDrop(() => ({
         accept: 'ELEMENT',
@@ -38,7 +39,7 @@ export const Canvas = () => {
 
                 {/* Canvas Header / Ruler (Optional visual aid) */}
                 <div className="text-[10px] text-slate-400 mb-3 font-medium uppercase tracking-widest bg-white/50 px-3 py-1 rounded-full border border-slate-200/50 backdrop-blur-sm">
-                    Width: {canvasSettings.width}px
+                    Width: {canvasWidth}px
                 </div>
 
                 <div
@@ -48,7 +49,7 @@ export const Canvas = () => {
             ${isOver ? 'ring-4 ring-indigo-500/20 scale-[1.01]' : ''}
             `}
                     style={{
-                        width: canvasSettings.width,
+                        width: canvasWidth,
                         backgroundColor: canvasSettings.backgroundColor,
                         fontFamily: canvasSettings.fontFamily,
                         color: canvasSettings.textColor,

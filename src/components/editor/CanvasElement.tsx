@@ -7,6 +7,7 @@ import { selectElement, moveElement, removeElement, updateElement, addElement } 
 import { RootState } from '@/store';
 import { Trash2, Facebook, Twitter, Instagram, Linkedin, Share2 } from 'lucide-react';
 import { ColumnDropZone } from './ColumnDropZone';
+import { formatEndDate } from '@/lib/utils';
 
 // Helper for Inline Text Editing
 const EditableText = ({
@@ -73,9 +74,12 @@ const EditableText = ({
 interface CanvasElementProps {
     element: EditorElement;
     index: number;
+    /** Set when the element sits inside a column */
+    parentId?: string;
+    columnId?: string;
 }
 
-export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) => {
+export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index, parentId, columnId }) => {
     const dispatch = useDispatch();
     const selectedId = useSelector((state: RootState) => state.editor.selectedElementId);
     const isSelected = selectedId === element.id;
@@ -97,11 +101,12 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
             const dragIndex = item.index;
             const hoverIndex = index;
 
-            if (dragIndex === hoverIndex) {
+            // Indexes only mean something within the same list
+            if (item.columnId !== columnId || dragIndex === hoverIndex) {
                 return;
             }
 
-            dispatch(moveElement({ dragIndex, hoverIndex }));
+            dispatch(moveElement({ dragIndex, hoverIndex, parentId, columnId }));
             item.index = hoverIndex;
         },
     });
@@ -109,7 +114,7 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
     const [{ isDragging }, drag] = useDrag({
         type: 'CANVAS_ELEMENT',
         item: () => {
-            return { id: element.id, index };
+            return { id: element.id, index, columnId };
         },
         canDrag: () => !isEditing, // Disable drag when editing text
         collect: (monitor) => ({
@@ -133,6 +138,9 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
         e.stopPropagation();
         dispatch(removeElement(element.id));
     };
+
+    // Mobile Style Detection
+    const isMobile = useSelector((state: RootState) => state.editor.viewMode === 'mobile');
 
     // Render content based on type
     const renderContent = () => {
@@ -194,7 +202,7 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
                                 marginBottom: '16px'
                             }}
                         />
-                        <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: 'bold' }}>{element.content.text}</h3>
+                        <h3 style={{ margin: '0 0 8px 0', fontFamily: 'inherit', fontSize: '18px', fontWeight: 'bold' }}>{element.content.text}</h3>
                         <p style={{ margin: '0 0 16px 0', fontSize: '16px', color: '#666' }}>
                             {element.content.currency}{element.content.price}
                         </p>
@@ -230,29 +238,11 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
                     </div>
                 );
             case 'countdown':
-                // Simple JS Countdown placeholder
-                const endTime = new Date(element.content.endTime || Date.now()).getTime();
-                const now = Date.now();
-                const diff = Math.max(0, endTime - now);
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
+                // Email can't run a live timer, so this shows the date, exactly as it is exported.
                 return (
-                    <div className="flex justify-center gap-4 text-center">
-                        {[
-                            { val: days, label: 'Days' },
-                            { val: hours, label: 'Hours' },
-                            { val: minutes, label: 'Mins' },
-                            { val: seconds, label: 'Secs' }
-                        ].map((item, i) => (
-                            <div key={i} className="flex flex-col min-w-[60px] p-2 rounded bg-black/10">
-                                <span className="text-2xl font-bold">{String(item.val).padStart(2, '0')}</span>
-                                <span className="text-xs uppercase opacity-70">{item.label}</span>
-                            </div>
-                        ))}
-                    </div>
+                    <h3 style={{ margin: 0, fontFamily: 'inherit', fontSize: '18px', fontWeight: 'bold', textAlign: 'center' }}>
+                        Offer ends {formatEndDate(element.content.endTime)}
+                    </h3>
                 );
             case 'html':
                 return <div dangerouslySetInnerHTML={{ __html: element.content.html || '' }} />;
@@ -260,7 +250,7 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
             case 'columns-3':
             case 'section':
                 return (
-                    <div className="flex w-full h-full" style={{ gap: '0' }}>
+                    <div className={`flex w-full h-full ${isMobile ? 'flex-col' : ''}`} style={{ gap: '0' }}>
                         {element.content.columns?.map((col, i) => (
                             <ColumnDropZone
                                 key={col.id}
@@ -275,9 +265,6 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
         }
     };
 
-    // Mobile Style Detection
-    const canvasSettings = useSelector((state: RootState) => state.editor.canvasSettings);
-    const isMobile = canvasSettings.width <= 480;
 
     const finalStyle = isMobile && element.style.mobile
         ? { ...element.style, ...element.style.mobile }
@@ -307,7 +294,7 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
         >
             {/* Element Label & Toolbar (Visible on Hover/Select) */}
             <div className={`absolute -top-7 left-0 flex items-center gap-1 bg-blue-500 text-white text-xs px-2 py-1 rounded-t-md opacity-0 group-hover:opacity-100 transition-opacity ${isSelected ? 'opacity-100' : ''} z-50`}>
-                <span className="font-semibold capitalize">{element.type}</span>
+                <span className="font-semibold capitalize">{element.type === 'countdown' ? 'End date' : element.type}</span>
                 {/* Drag Handle Icon - we can use this area as the handle if we implement drag limitations */}
             </div>
 
@@ -322,8 +309,8 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
                 </div>
             )}
 
-            {/* Add Section Button (Bottom Edge) */}
-            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-50">
+            {/* Add Section Button (Bottom Edge). Sections are added to the canvas, so not from inside a column. */}
+            {!columnId && <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-50">
                 <button
                     className="bg-blue-500 hover:bg-blue-600 text-white rounded-full p-1 shadow-sm flex items-center justify-center w-6 h-6 transition-transform hover:scale-110"
                     onClick={handleAddSection}
@@ -334,7 +321,7 @@ export const CanvasElement: React.FC<CanvasElementProps> = ({ element, index }) 
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
                 </button>
-            </div>
+            </div>}
 
             {renderContent()}
         </div>

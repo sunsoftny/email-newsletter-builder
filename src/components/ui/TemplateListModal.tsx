@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { X, FileText, Loader2, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EditorState } from '@/lib/types';
-import { Template } from '@/lib/db'; // We might need to duplicate this type if db code not shared in lib
 
 interface TemplateListModalProps {
     isOpen: boolean;

@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { generateHtml } from '@/lib/export';
-import { undo, redo, loadState } from '@/store/editorSlice';
+import { undo, redo, loadState, setViewMode } from '@/store/editorSlice';
 import { PreviewModal } from '@/components/ui/PreviewModal';
 import { TemplateListModal } from '@/components/ui/TemplateListModal';
 import { AiLayoutModal } from '@/components/ui/AiLayoutModal';
@@ -26,6 +26,7 @@ export const Header: React.FC<HeaderProps> = ({ onSave, onLoad, onSendTestEmail,
     const dispatch = useDispatch();
     const editorState = useSelector((state: RootState) => state.editor);
     const { past, future } = editorState.history;
+    const isMobileView = editorState.viewMode === 'mobile';
 
     const handleUndo = () => dispatch(undo());
     const handleRedo = () => dispatch(redo());
@@ -125,8 +126,9 @@ export const Header: React.FC<HeaderProps> = ({ onSave, onLoad, onSendTestEmail,
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 w-7 p-0"
-                            onClick={() => dispatch({ type: 'editor/updateCanvasSettings', payload: { width: 600 } })}
+                            className={`h-7 w-7 p-0 ${isMobileView ? '' : 'bg-background shadow-sm'}`}
+                            aria-pressed={!isMobileView}
+                            onClick={() => dispatch(setViewMode('desktop'))}
                             title="Desktop View"
                         >
                             <Monitor size={14} />
@@ -134,8 +136,9 @@ export const Header: React.FC<HeaderProps> = ({ onSave, onLoad, onSendTestEmail,
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 w-7 p-0"
-                            onClick={() => dispatch({ type: 'editor/updateCanvasSettings', payload: { width: 375 } })}
+                            className={`h-7 w-7 p-0 ${isMobileView ? 'bg-background shadow-sm' : ''}`}
+                            aria-pressed={isMobileView}
+                            onClick={() => dispatch(setViewMode('mobile'))}
                             title="Mobile View"
                         >
                             <Smartphone size={14} />

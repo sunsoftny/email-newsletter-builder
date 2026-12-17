@@ -9,7 +9,7 @@ import { ToolsPanel } from '@/components/layout/ToolsPanel';
 import { PropertiesPanel } from '@/components/layout/PropertiesPanel';
 import { Canvas } from '@/components/editor/Canvas';
 
-import '@/app/globals.css'; // Ensure styles are included in build context if possible
+import '@/styles/editor.css';
 
 export interface EmailEditorProps {
     initialState?: import('../lib/types').EditorState | null; // [NEW]
@@ -61,7 +61,9 @@ export const EmailEditor: React.FC<EmailEditorProps> = (props) => {
     return (
         <Provider store={store}>
             <DndProvider backend={HTML5Backend}>
-                <EditorLayout props={props} />
+                <div className="enb-root">
+                    <EditorLayout props={props} />
+                </div>
             </DndProvider>
         </Provider>
     );

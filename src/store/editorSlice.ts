@@ -1,10 +1,40 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { EditorElement, EditorState, CanvasSettings } from '@/lib/types';
+import { EditorElement, EditorState, CanvasSettings, ViewMode } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
+
+/** Finds an element at any depth, including inside columns and sections. */
+export function findElement(elements: EditorElement[], id: string | null): EditorElement | undefined {
+    if (!id) return undefined;
+    for (const el of elements) {
+        if (el.id === id) return el;
+        for (const col of el.content.columns ?? []) {
+            const found = findElement(col.elements, id);
+            if (found) return found;
+        }
+    }
+    return undefined;
+}
+
+/** The list that directly holds the element: the canvas itself or one column. */
+function findContainer(elements: EditorElement[], id: string): EditorElement[] | undefined {
+    if (elements.some(el => el.id === id)) return elements;
+    for (const el of elements) {
+        for (const col of el.content.columns ?? []) {
+            const found = findContainer(col.elements, id);
+            if (found) return found;
+        }
+    }
+    return undefined;
+}
+
+function findColumn(elements: EditorElement[], parentId: string, columnId: string) {
+    return findElement(elements, parentId)?.content.columns?.find(col => col.id === columnId);
+}
 
 const initialState: EditorState = {
     elements: [],
     selectedElementId: null,
+    viewMode: 'desktop',
     canvasSettings: {
         width: 600,
         backgroundColor: '#ffffff',
@@ -70,13 +100,7 @@ const editorSlice = createSlice({
 
             if (parentId && columnId) {
                 // Add to nested column
-                const parent = state.elements.find(el => el.id === parentId);
-                if (parent && (parent.type === 'columns' || parent.type === 'columns-3' || parent.type === 'section') && parent.content.columns) {
-                    const column = parent.content.columns.find(col => col.id === columnId);
-                    if (column) {
-                        column.elements.push(newElement);
-                    }
-                }
+                findColumn(state.elements, parentId, columnId)?.elements.push(newElement);
             } else {
                 // Add to root
                 if (index !== undefined && index >= 0) {
@@ -95,15 +119,19 @@ const editorSlice = createSlice({
         },
         updateElement: (state, action: PayloadAction<{ id: string; changes: Partial<EditorElement> }>) => {
             saveHistory(state);
-            const index = state.elements.findIndex(el => el.id === action.payload.id);
-            if (index !== -1) {
-                state.elements[index] = { ...state.elements[index], ...action.payload.changes };
+            const element = findElement(state.elements, action.payload.id);
+            if (element) {
+                Object.assign(element, action.payload.changes);
             }
         },
         removeElement: (state, action: PayloadAction<string>) => {
             saveHistory(state);
-            state.elements = state.elements.filter(el => el.id !== action.payload);
-            if (state.selectedElementId === action.payload) {
+            const container = findContainer(state.elements, action.payload);
+            if (container) {
+                container.splice(container.findIndex(el => el.id === action.payload), 1);
+            }
+            // The selected element may have been inside the one removed
+            if (!findElement(state.elements, state.selectedElementId)) {
                 state.selectedElementId = null;
             }
         },
@@ -111,12 +139,19 @@ const editorSlice = createSlice({
             // Selection changes do not save history
             state.selectedElementId = action.payload;
         },
-        moveElement: (state, action: PayloadAction<{ dragIndex: number; hoverIndex: number }>) => {
+        /** Reorders within one list: the canvas, or a single column when parentId and columnId are given. */
+        moveElement: (state, action: PayloadAction<{ dragIndex: number; hoverIndex: number; parentId?: string; columnId?: string }>) => {
+            const { dragIndex, hoverIndex, parentId, columnId } = action.payload;
+            const list = parentId && columnId
+                ? findColumn(state.elements, parentId, columnId)?.elements
+                : state.elements;
+            if (!list?.[dragIndex]) return;
             saveHistory(state);
-            const { dragIndex, hoverIndex } = action.payload;
-            const dragElement = state.elements[dragIndex];
-            state.elements.splice(dragIndex, 1);
-            state.elements.splice(hoverIndex, 0, dragElement);
+            const [dragElement] = list.splice(dragIndex, 1);
+            list.splice(hoverIndex, 0, dragElement);
+        },
+        setViewMode: (state, action: PayloadAction<ViewMode>) => {
+            state.viewMode = action.payload;
         },
         updateCanvasSettings: (state, action: PayloadAction<Partial<CanvasSettings>>) => {
             saveHistory(state);
@@ -174,7 +209,7 @@ function getDefaultContent(type: EditorElement['type']) {
             label: 'Buy Now'
         };
         case 'video': return {
-            url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            url: '#',
             thumbnailUrl: 'https://via.placeholder.com/600x337.png?text=Video+Thumbnail',
             alt: 'Watch Video'
         };
@@ -204,5 +239,5 @@ function getDefaultStyle(type: EditorElement['type']) {
     }
 }
 
-export const { addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, undo, redo, loadState } = editorSlice.actions;
+export const { addElement, updateElement, removeElement, selectElement, moveElement, updateCanvasSettings, setViewMode, undo, redo, loadState } = editorSlice.actions;
 export default editorSlice.reducer;

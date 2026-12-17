@@ -28,7 +28,7 @@ export const SAMPLE_TEMPLATES: { id: string; name: string; data: EditorState }[]
                     id: 'hero-video',
                     type: 'video',
                     content: {
-                        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                        url: 'https://example.com/video',
                         thumbnailUrl: 'https://images.unsplash.com/photo-1535223289827-42f1e9919769?w=1200&q=80',
                         alt: 'Launch Video'
                     },

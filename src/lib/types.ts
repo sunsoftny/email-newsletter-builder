@@ -151,10 +151,14 @@ export interface AiFeatures {
     }>;
 }
 
+export type ViewMode = 'desktop' | 'mobile';
+
 export interface EditorState {
     elements: EditorElement[];
     selectedElementId: string | null;
     canvasSettings: CanvasSettings;
+    /** Which size the canvas shows. An editor setting only: it never affects the exported email. */
+    viewMode?: ViewMode;
     history: {
         past: any[];
         future: any[];
