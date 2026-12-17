@@ -24,6 +24,7 @@ export const ImageGalleryModal: React.FC<ImageGalleryModalProps> = ({
     const [images, setImages] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Load images on open
@@ -48,6 +49,8 @@ export const ImageGalleryModal: React.FC<ImageGalleryModalProps> = ({
         const file = e.target.files?.[0];
         if (!file || !onUpload) return;
 
+        e.target.value = ''; // so the same file can be picked again after a failure
+        setUploadError(null);
         setIsUploading(true);
         try {
             const url = await onUpload(file);
@@ -56,7 +59,7 @@ export const ImageGalleryModal: React.FC<ImageGalleryModalProps> = ({
             // Requirement said: "uploaded images will come from this"
         } catch (error) {
             console.error("Upload failed", error);
-            alert("Upload failed");
+            setUploadError(error instanceof Error && error.message ? error.message : 'Upload failed. Please try again.');
         } finally {
             setIsUploading(false);
         }
@@ -94,6 +97,8 @@ export const ImageGalleryModal: React.FC<ImageGalleryModalProps> = ({
                         </Button>
                     </div>
                 </div>
+
+                {uploadError && <p role="alert" className="border-b px-6 py-3 text-sm text-destructive">{uploadError}</p>}
 
                 {/* Grid */}
                 <div className="flex-1 overflow-y-auto p-6 bg-muted/10">

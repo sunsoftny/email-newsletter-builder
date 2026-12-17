@@ -8,7 +8,8 @@ import { CanvasElement } from './CanvasElement';
 
 export const Canvas = () => {
     const dispatch = useDispatch();
-    const { elements, canvasSettings } = useSelector((state: RootState) => state.editor);
+    const { elements, canvasSettings, viewMode } = useSelector((state: RootState) => state.editor);
+    const canvasWidth = viewMode === 'mobile' ? 375 : canvasSettings.width;
 
     const [{ isOver }, drop] = useDrop(() => ({
         accept: 'ELEMENT',
@@ -32,13 +33,14 @@ export const Canvas = () => {
     return (
         <main
             className="flex-1 bg-slate-100/50 p-10 overflow-y-auto flex justify-center relative z-0"
+            style={{ backgroundColor: canvasSettings.backgroundColor }}
             onClick={handleBackgroundClick}
         >
             <div className="flex flex-col items-center w-full max-w-[1200px] py-12">
 
                 {/* Canvas Header / Ruler (Optional visual aid) */}
                 <div className="text-[10px] text-slate-400 mb-3 font-medium uppercase tracking-widest bg-white/50 px-3 py-1 rounded-full border border-slate-200/50 backdrop-blur-sm">
-                    Width: {canvasSettings.width}px
+                    Width: {canvasWidth}px
                 </div>
 
                 <div
@@ -48,8 +50,9 @@ export const Canvas = () => {
             ${isOver ? 'ring-4 ring-indigo-500/20 scale-[1.01]' : ''}
             `}
                     style={{
-                        width: canvasSettings.width,
-                        backgroundColor: canvasSettings.backgroundColor,
+                        width: canvasWidth,
+                        // The exported email is a white sheet on the background colour
+                        backgroundColor: '#ffffff',
                         fontFamily: canvasSettings.fontFamily,
                         color: canvasSettings.textColor,
                         lineHeight: canvasSettings.lineHeight,

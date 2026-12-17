@@ -1,19 +1,24 @@
 'use client';
 import React from 'react';
-import { Provider, useDispatch } from 'react-redux';
-import { store } from '@/store'; // Note: In a real lib, you might want props to override store
+import { Provider, useDispatch, useSelector } from 'react-redux';
+import { createEditorStore, type RootState } from '@/store';
+import { loadState } from '@/store/editorSlice';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { Header } from '@/components/layout/Header';
+import { Header, type HeaderOptions } from '@/components/layout/Header';
 import { ToolsPanel } from '@/components/layout/ToolsPanel';
 import { PropertiesPanel } from '@/components/layout/PropertiesPanel';
 import { Canvas } from '@/components/editor/Canvas';
 
-import '@/app/globals.css'; // Ensure styles are included in build context if possible
+import '@/styles/editor.css';
 
 export interface EmailEditorProps {
     initialState?: import('../lib/types').EditorState | null; // [NEW]
     onSave?: (data: any) => Promise<void>;
+    /** Called after each design change, without undo history. Use it to run your own save button. */
+    onChange?: (design: import('../lib/types').EditorState) => void;
+    /** Rename the header or hide parts your app provides itself. */
+    header?: HeaderOptions;
     onLoad?: () => Promise<any[]>;
     onUploadImage?: (file: File) => Promise<string>;
     onFetchImages?: () => Promise<string[]>;
@@ -25,15 +30,28 @@ export interface EmailEditorProps {
 const EditorLayout = ({ props }: { props: EmailEditorProps }) => {
     const dispatch = useDispatch();
 
-    // Handle initial state loading
+    const { initialState, onChange } = props;
+    const elements = useSelector((state: RootState) => state.editor.elements);
+    const canvasSettings = useSelector((state: RootState) => state.editor.canvasSettings);
+
+    // The store starts with the first initialState; this handles a later one.
+    const loaded = React.useRef(initialState);
     React.useEffect(() => {
-        if (props.initialState) {
-            // dynamic import to avoid circular dependency if validation needed, or just dispatch
-            import('@/store/editorSlice').then(({ loadState }) => {
-                dispatch(loadState(props.initialState!));
-            });
+        if (initialState && initialState !== loaded.current) {
+            loaded.current = initialState;
+            dispatch(loadState(initialState));
         }
-    }, [props.initialState, dispatch]);
+    }, [initialState, dispatch]);
+
+    const onChangeRef = React.useRef(onChange);
+    React.useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
+    const reported = React.useRef({ elements, canvasSettings });
+    React.useEffect(() => {
+        const last = reported.current;
+        if (last.elements === elements && last.canvasSettings === canvasSettings) return;
+        reported.current = { elements, canvasSettings };
+        onChangeRef.current?.({ elements, canvasSettings, selectedElementId: null, history: { past: [], future: [] } });
+    }, [elements, canvasSettings]);
 
     return (
         <div className="flex flex-col h-full w-full overflow-hidden bg-background text-foreground">
@@ -42,6 +60,7 @@ const EditorLayout = ({ props }: { props: EmailEditorProps }) => {
                 onLoad={props.onLoad}
                 onSendTestEmail={props.onSendTestEmail}
                 aiFeatures={props.aiFeatures}
+                options={props.header}
             />
             <div className="flex flex-1 overflow-hidden relative">
                 <ToolsPanel />
@@ -58,10 +77,13 @@ const EditorLayout = ({ props }: { props: EmailEditorProps }) => {
 };
 
 export const EmailEditor: React.FC<EmailEditorProps> = (props) => {
+    const [store] = React.useState(() => createEditorStore(props.initialState));
     return (
         <Provider store={store}>
             <DndProvider backend={HTML5Backend}>
-                <EditorLayout props={props} />
+                <div className="enb-root">
+                    <EditorLayout props={props} />
+                </div>
             </DndProvider>
         </Provider>
     );

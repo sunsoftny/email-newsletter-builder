@@ -43,8 +43,7 @@ export const ColumnDropZone: React.FC<ColumnDropZoneProps> = ({ parentId, column
                 </div>
             ) : (
                 elements.map((el, index) => (
-                    // Note: We might need to pass context that this is nested if we want nested sorting later
-                    <CanvasElement key={el.id} element={el} index={index} />
+                    <CanvasElement key={el.id} element={el} index={index} parentId={parentId} columnId={columnId} />
                 ))
             )}
         </div>

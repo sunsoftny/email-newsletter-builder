@@ -1,6 +1,31 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [1.1.0] - 2026-12-17
+
+### Added
+- **`onChange`** reports each design change, so your app can run its own save button.
+- **`header`** renames the header or hides its name, templates, save and export controls.
+
+### Fixed
+- **Clicking a button or link on the canvas** selects it. It used to open the link, leaving the page and losing unsaved work.
+- **The canvas matches the email**: buttons, image spacing and alignment, and the page background look the same while editing as when sent.
+- **A failed upload** shows your error message in the gallery in place of a browser alert.
+- **Unfinished image, product and video blocks** ask for an image in the editor and leave it out of the email. They used to send a placeholder picture.
+- **Each editor has its own state**. A second editor used to open showing the first one's design.
+- **Blocks inside columns and sections** can be selected, edited, reordered and deleted. Dragging one no longer reorders the top-level blocks.
+- **Settings panel** inputs keep focus while typing.
+- **Exported emails fit phones**: the email is fluid up to the canvas width and columns stack below 480px. Outlook still gets a fixed width.
+- **Mobile view** only changes the canvas. It used to set the exported email's width to 375px.
+- **Stylesheet** is scoped to the editor. It used to reset the host page and stop it from scrolling.
+- **New Video blocks** start without a link.
+
+### Changed
+- **Countdown is now "End date"**: it exports "Offer ends Friday, December 18, 2026" in place of an unfinished timer. Saved countdown blocks keep working.
+- **React and React DOM are peer dependencies** (18 or 19), so apps no longer get a second copy.
+- `next`, `openai` and `lowdb` are only used by the demo app and are no longer installed with the package.
+- Templates saved at 375px wide by the old mobile view keep that width. Set it back to 600 under Canvas Dimensions.
+
 ## [1.0.30] - 2026-01-26
 
 ### Features

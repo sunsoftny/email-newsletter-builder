@@ -3,7 +3,7 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
-import { updateElement, updateCanvasSettings } from '@/store/editorSlice';
+import { updateElement, updateCanvasSettings, findElement } from '@/store/editorSlice';
 import { Sliders, Type, Palette, Layout, Link as LinkIcon, Image as ImageIcon, AlignLeft, AlignCenter, AlignRight, AlignJustify, Upload, Loader2, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,27 @@ import { SpacingControl } from './SpacingControl';
 import { ImageGalleryModal } from '@/components/ui/ImageGalleryModal';
 import { AiTextModal } from '@/components/ui/AiTextModal'; // [NEW]
 import { AiImageModal } from '@/components/ui/AiImageModal'; // [NEW]
+
+// Kept outside the panel: defined inside, it would be a new component on every
+// render and its inputs would lose focus after each keystroke.
+const PropertySection = ({ title, icon: Icon, children }: { title: string, icon?: any, children: React.ReactNode }) => (
+    <div className="border-b last:border-0 border-border">
+        <div className="px-6 py-4 flex items-center gap-2 bg-muted/20">
+            {Icon && <Icon size={14} className="text-muted-foreground" />}
+            <span className="text-xs font-medium text-foreground uppercase tracking-widest">{title}</span>
+        </div>
+        <div className="p-6 space-y-4">
+            {children}
+        </div>
+    </div>
+);
+
+// ISO timestamp -> the local yyyy-mm-dd a date input expects
+const toDateInput = (iso?: string) => {
+    const d = new Date(iso ?? '');
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 // Helper for Image Inputs
 const ImageInput = ({ label, value, onChange, onPickImage, onGenerateImage }: {
@@ -68,7 +89,7 @@ interface PropertiesPanelProps {
 
 export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage, onFetchImages, mergeTags, aiFeatures }) => {
     const dispatch = useDispatch();
-    const { elements, selectedElementId, canvasSettings } = useSelector((state: RootState) => state.editor);
+    const { elements, selectedElementId, canvasSettings, viewMode } = useSelector((state: RootState) => state.editor);
 
     const [galleryCallback, setGalleryCallback] = React.useState<((url: string) => void) | null>(null);
     const [aiTextCallback, setAiTextCallback] = React.useState<((text: string) => void) | null>(null); // [NEW]
@@ -79,9 +100,9 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
         setGalleryCallback(() => onChange);
     };
 
-    const selectedElement = elements.find(el => el.id === selectedElementId);
+    const selectedElement = findElement(elements, selectedElementId);
 
-    const isMobile = canvasSettings.width <= 480;
+    const isMobile = viewMode === 'mobile';
 
     const getStyleValue = (key: string, defaultValue: string = '') => {
         if (isMobile && selectedElement?.style?.mobile?.[key] !== undefined) {
@@ -128,18 +149,6 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
     const handleGlobalChange = (key: string, value: any) => {
         dispatch(updateCanvasSettings({ [key]: value }));
     };
-
-    const PropertySection = ({ title, icon: Icon, children }: { title: string, icon?: any, children: React.ReactNode }) => (
-        <div className="border-b last:border-0 border-border">
-            <div className="px-6 py-4 flex items-center gap-2 bg-muted/20">
-                {Icon && <Icon size={14} className="text-muted-foreground" />}
-                <span className="text-xs font-medium text-foreground uppercase tracking-widest">{title}</span>
-            </div>
-            <div className="p-6 space-y-4">
-                {children}
-            </div>
-        </div>
-    );
 
     // Global Settings View (Empty Selection)
     if (!selectedElement) {
@@ -279,7 +288,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
     return (
         <aside className="w-[320px] flex-shrink-0 border-l bg-background flex flex-col h-full overflow-y-auto">
             <div className="p-6 border-b flex items-center justify-between bg-muted/10">
-                <h2 className="font-semibold text-lg capitalize">{selectedElement.type}</h2>
+                <h2 className="font-semibold text-lg capitalize">{selectedElement.type === 'countdown' ? 'End date' : selectedElement.type}</h2>
                 <span className="text-xs text-muted-foreground font-mono bg-muted px-2 py-1 rounded">
                     {selectedElement.id.slice(0, 4)}
                 </span>
@@ -474,7 +483,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
                             onGenerateImage={aiFeatures?.onImageConnect ? () => setAiImageCallback(() => (url: string) => handleContentChange('url', url)) : undefined}
                         />
 
-                        <div className="rounded-lg border bg-muted/20 p-4 flex items-center justify-center min-h-[120px]">
+                        {selectedElement.content.url && <div className="rounded-lg border bg-muted/20 p-4 flex items-center justify-center min-h-[120px]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={selectedElement.content.url}
@@ -482,7 +491,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
                                 alt="preview"
                                 onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/150?text=Invalid+Image'; }}
                             />
-                        </div>
+                        </div>}
                         <div className="grid gap-2">
                             <Label>Alt Text</Label>
                             <Input
@@ -521,12 +530,15 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({ onUploadImage,
                 {selectedElement.type === 'countdown' && (
                     <div className="space-y-4">
                         <div className="grid gap-2">
-                            <Label>End Date & Time</Label>
+                            <Label>End date</Label>
                             <Input
-                                type="datetime-local"
-                                value={selectedElement.content.endTime?.slice(0, 16) || ''}
-                                onChange={(e) => handleContentChange('endTime', new Date(e.target.value).toISOString())}
+                                type="date"
+                                value={toDateInput(selectedElement.content.endTime)}
+                                onChange={(e) => handleContentChange('endTime', e.target.value ? new Date(`${e.target.value}T12:00:00`).toISOString() : '')}
                             />
+                            <p className="text-xs text-muted-foreground">
+                                Emails can&apos;t show a live countdown, so readers see this date.
+                            </p>
                         </div>
                     </div>
                 )}

@@ -14,7 +14,7 @@ A professional, drag-and-drop email newsletter builder for React and Next.js app
 
 - 🎨 **Drag & Drop Interface**: Intuitive WYSIWYG editor.
 - 📱 **Responsive Output**: Generates HTML optimized for email clients.
-- 🧩 **Modular Components**: Text, Image, Button, Product, Video, Countdown, Divider, Spacer, HTML, and Social blocks.
+- 🧩 **Modular Components**: Text, Image, Button, Product, Video, End date, Divider, Spacer, HTML, and Social blocks.
 - 🏗️ **Advanced Features**: Custom HTML block and dynamic Merge Tags for personalization.
 - 💅 **Professional UI**: Built with a clean, modern aesthetic using Tailwind CSS.
 - 💾 **State Managment**: Powered by Redux Toolkit for robust undo/redo and persistence.
@@ -28,11 +28,7 @@ Install the package via npm:
 npm install email-newsletter-builder
 ```
 
-You also need peer dependencies if not already installed:
-
-```bash
-npm install react react-dom @reduxjs/toolkit react-redux react-dnd react-dnd-html5-backend lucide-react tailwind-merge clsx
-```
+React 18 or 19 is a peer dependency, so the editor uses the copy your app already has.
 
 ## Quick Start
 
@@ -42,6 +38,8 @@ Import the CSS globally in your application (e.g., in `_app.tsx`, `layout.tsx`, 
 ```tsx
 import 'email-newsletter-builder/dist/index.css';
 ```
+
+The stylesheet only applies inside the editor (`.enb-root`), so it won't change the rest of your page. The editor fills its parent, so give the parent a height. It is built for desktop screens.
 
 ### Loading Saved Templates
 
@@ -104,6 +102,12 @@ For integrating with **Django, PHP, or Laravel**, see the [Non-React Integration
   // Save the JSON state to your DB
   onSave={async (data) => await saveToDb(data)}
   
+  // Or keep your own save button: called after each design change
+  onChange={(design) => setDesign(design)}
+
+  // Rename the header, or hide parts your app already has
+  header={{ title: 'Acme Mail', showSave: false, showExport: false }}
+
   // Load templates from your DB
   onLoad={async () => await fetchTemplates()}
   
@@ -116,7 +120,7 @@ For integrating with **Django, PHP, or Laravel**, see the [Non-React Integration
   // [NEW] AI Features (Optional)
   aiFeatures={{
       onTextConnect: async (mode, context, prompt) => { 
-        // Call your AI text API (OpenAI/Anthropic)
+        // Call your AI text API
         return "Generated text..."; 
       },
       onImageConnect: async (prompt) => {

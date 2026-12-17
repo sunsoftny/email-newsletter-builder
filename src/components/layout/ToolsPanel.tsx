@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Type, Image, LayoutTemplate, MousePointerClick, Minus, Share2, Columns, RectangleHorizontal, ShoppingBag, Video, Timer, Code } from 'lucide-react';
+import { Type, Image, LayoutTemplate, MousePointerClick, Minus, Share2, Columns, RectangleHorizontal, ShoppingBag, Video, CalendarDays, Code } from 'lucide-react';
 
 import { DraggableTool } from '@/components/tools/DraggableTool';
 import { Separator } from '@/components/ui/separator';
@@ -21,7 +21,7 @@ export const ToolsPanel = () => {
                     <DraggableTool type="social" label="Social" icon={Share2} />
                     <DraggableTool type="spacer" label="Spacer" icon={LayoutTemplate} />
                     <DraggableTool type="video" label="Video" icon={Video} />
-                    <DraggableTool type="countdown" label="Timer" icon={Timer} />
+                    <DraggableTool type="countdown" label="End date" icon={CalendarDays} />
                     <DraggableTool type="html" label="HTML" icon={Code} />
                 </div>
             </div>

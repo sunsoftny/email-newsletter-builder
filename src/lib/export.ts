@@ -1,4 +1,5 @@
 import { EditorState } from '@/lib/types';
+import { formatEndDate } from '@/lib/utils';
 
 
 
@@ -55,9 +56,10 @@ function renderElement(el: any): string {
                     </a>
                 </div>`;
         case 'image':
+            if (!el.content.url) return '';
             return `
-                <div class="${mobileClass}" style="text-align: ${el.style.textAlign || 'center'}; padding: 0;">
-                    <img src="${el.content.url}" alt="${el.content.alt || ''}" style="max-width: 100%; height: auto; display: block; border: 0;" />
+                <div class="${mobileClass}" style="text-align: ${el.style.textAlign || 'center'}; padding: ${el.style.padding || '0'};${el.style.backgroundColor ? ` background-color: ${el.style.backgroundColor};` : ''}">
+                    <img src="${el.content.url}" alt="${el.content.alt || ''}" style="max-width: 100%; height: auto; display: inline-block; vertical-align: middle; border: 0;" />
                 </div>`;
         case 'divider':
             return `<div class="${mobileClass}" style="padding: ${el.style.padding || '10px 0'};">
@@ -74,11 +76,11 @@ function renderElement(el: any): string {
         case 'product':
             return `
                  <table width="100%" border="0" cellpadding="0" cellspacing="0" class="${mobileClass}" style="${styleString}">
-                    <tr>
+                    ${el.content.imageUrl ? `<tr>
                         <td align="center" style="padding-bottom: 16px;">
                             <img src="${el.content.imageUrl}" alt="${el.content.text}" style="max-width: 100%; height: auto; display: block; border: 0;" />
                         </td>
-                    </tr>
+                    </tr>` : ''}
                     <tr>
                         <td align="center" style="padding-bottom: 8px;">
                             <h3 style="margin: 0; font-size: 18px; font-weight: bold; color: inherit;">${el.content.text}</h3>
@@ -99,6 +101,7 @@ function renderElement(el: any): string {
                  </table>
             `;
         case 'video':
+            if (!el.content.thumbnailUrl) return '';
             return `
                 <div class="${mobileClass}" style="text-align: center; position: relative;">
                     <a href="${el.content.url}" target="_blank" style="display: block; position: relative; text-decoration: none;">
@@ -110,14 +113,10 @@ function renderElement(el: any): string {
                 </div>
             `;
         case 'countdown':
-            const end = new Date(el.content.endTime || Date.now());
+            // Email can't run a live timer, so show the date itself.
             return `
-                <div class="${mobileClass}" style="text-align: center; padding: 20px; background-color: ${el.style.backgroundColor || '#333'}; color: ${el.style.color || 'white'}; border-radius: 4px;">
-                     <h3 style="margin: 0 0 10px 0;">Offer ends on ${end.toDateString()}</h3>
-                     <div style="font-size: 24px; font-weight: bold; font-family: monospace;">
-                        00 : 00 : 00 : 00
-                     </div>
-                     <p style="margin: 10px 0 0 0; font-size: 12px; opacity: 0.8;">(Dynamic timer requires GIF generation service)</p>
+                <div class="${mobileClass}" style="text-align: center; padding: ${el.style.padding || '20px'}; background-color: ${el.style.backgroundColor || '#333'}; color: ${el.style.color || 'white'};">
+                     <h3 style="margin: 0; font-size: 18px; font-weight: bold;">Offer ends ${formatEndDate(el.content.endTime)}</h3>
                 </div>
             `;
         case 'section':
@@ -128,7 +127,7 @@ function renderElement(el: any): string {
                              <table width="100%" border="0" cellpadding="0" cellspacing="0">
                                 <tr>
                                      ${(el.content.columns || []).map((col: any) => `
-                                        <td valign="top" style="padding: 0;">
+                                        <td class="stack-column" valign="top" style="padding: 0;">
                                             ${col.elements.map((child: any) => renderElement(child)).join('')}
                                         </td>
                                      `).join('')}
@@ -142,10 +141,10 @@ function renderElement(el: any): string {
             return `
                 <table width="100%" border="0" cellpadding="0" cellspacing="0" class="${mobileClass}">
                     <tr>
-                        <td width="50%" valign="top" style="padding: 0;">
+                        <td class="stack-column" width="50%" valign="top" style="padding: 0;">
                             ${(el.content.columns?.[0]?.elements || []).map((child: any) => renderElement(child)).join('')}
                         </td>
-                        <td width="50%" valign="top" style="padding: 0;">
+                        <td class="stack-column" width="50%" valign="top" style="padding: 0;">
                             ${(el.content.columns?.[1]?.elements || []).map((child: any) => renderElement(child)).join('')}
                         </td>
                     </tr>
@@ -155,13 +154,13 @@ function renderElement(el: any): string {
             return `
                 <table width="100%" border="0" cellpadding="0" cellspacing="0" class="${mobileClass}">
                     <tr>
-                        <td width="33.33%" valign="top" style="padding: 0;">
+                        <td class="stack-column" width="33.33%" valign="top" style="padding: 0;">
                             ${(el.content.columns?.[0]?.elements || []).map((child: any) => renderElement(child)).join('')}
                         </td>
-                        <td width="33.33%" valign="top" style="padding: 0;">
+                        <td class="stack-column" width="33.33%" valign="top" style="padding: 0;">
                             ${(el.content.columns?.[1]?.elements || []).map((child: any) => renderElement(child)).join('')}
                         </td>
-                        <td width="33.33%" valign="top" style="padding: 0;">
+                        <td class="stack-column" width="33.33%" valign="top" style="padding: 0;">
                             ${(el.content.columns?.[2]?.elements || []).map((child: any) => renderElement(child)).join('')}
                         </td>
                     </tr>
@@ -190,16 +189,17 @@ export function generateHtml(state: EditorState): string {
     /* Mobile Styles */
     @media only screen and (max-width: 480px) {
         ${mobileCss}
-        .width-full { width: 100% !important; }
-        .stack-column { display: block !important; width: 100% !important; }
+        .stack-column { display: block !important; width: 100% !important; box-sizing: border-box !important; }
     }
 </style>
 </head>
 <body style="margin: 0; padding: 0; background-color: ${canvasSettings.backgroundColor}; font-family: ${canvasSettings.fontFamily}; color: ${canvasSettings.textColor || '#000000'}; line-height: ${canvasSettings.lineHeight || '1.5'};">
     <center>
-    <table border="0" cellpadding="0" cellspacing="0" width="${canvasSettings.width}" style="background-color: #ffffff; margin-top: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <!--[if mso]><table role="presentation" border="0" cellpadding="0" cellspacing="0" width="${canvasSettings.width}"><tr><td><![endif]-->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; max-width: ${canvasSettings.width}px; background-color: #ffffff; margin-top: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
         ${elements.map(el => `<tr><td align="center" style="padding:0;">${renderElement(el)}</td></tr>`).join('')}
     </table>
+    <!--[if mso]></td></tr></table><![endif]-->
     </center>
 </body>
 </html>
