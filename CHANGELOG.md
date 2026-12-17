@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.0
+
+- **Starting layouts.** `LAYOUTS` has six newsletters to begin from: Blank, Simple (the same as `STARTER`), Product update, Monthly digest, Announcement and Event invitation. `LayoutPicker` shows them as a grid with a sketch of each and returns a copy of the one picked. The playground has a Layouts tab.
+- **Fix: centred buttons are centred everywhere.** A button with `align: "center"` rendered `align="center"` but also an inline `margin:8px 0 20px 0`, which put it back on the left in browser-based email apps (Apple Mail, Gmail on the web, phone apps); only Outlook for Windows centred it. Its margin is now `8px auto 20px auto`. Left and full-width buttons are unchanged (see the `buttons` case in `fixtures/render.json`).
+
 ## 2.3.0
 
 - **Bold, italic and links in text.** Text blocks and column text take `**bold**`, `*italic*` and `[label](https://link)`, rendered as `<strong>`, `<em>` and links. The editor has Bold, Italic and Link buttons and Ctrl/Cmd + B, I and K; with nothing selected they insert a placeholder to type over. Markup that is not well formed stays as typed, and the plain-text version drops the markers and spells links out as `label (url)`.
