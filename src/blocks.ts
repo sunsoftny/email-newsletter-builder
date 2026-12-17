@@ -7,7 +7,8 @@
 
 export type HeadingBlock = { type: "heading"; text: string; level?: 1 | 2 };
 export type TextBlock = { type: "text"; text: string };
-export type ImageBlock = { type: "image"; url: string; alt?: string; link?: string | null };
+/** `width` is 80 to 536 px (default 536, the full column); a narrower image is centred unless `align` is "left". */
+export type ImageBlock = { type: "image"; url: string; alt?: string; link?: string | null; width?: number; align?: "left" | "center" };
 export type ButtonBlock = {
   type: "button";
   label: string;
@@ -56,7 +57,7 @@ export const MAX_BLOCKS = 60;
 export const BLOCK_FIELDS: Record<BlockType, Record<string, boolean>> = {
   heading: { text: true, level: false },
   text: { text: true },
-  image: { url: true, alt: false, link: false },
+  image: { url: true, alt: false, link: false, width: false, align: false },
   button: { label: true, url: true, color: false, align: false, radius: false },
   columns: { columns: true },
   social: { links: true, align: false },
@@ -195,7 +196,13 @@ function checkSocialLinks(value: unknown) {
 const CHECKS: Record<BlockType, Record<string, (v: unknown) => string | null>> = {
   heading: { text: (v) => checkText(v, 200), level: (v) => (v === 1 || v === 2 ? null : "Must be 1 or 2.") },
   text: { text: (v) => checkText(v, 5000) },
-  image: { url: (v) => checkUrl(v, false), alt: (v) => checkText(v, 300), link: (v) => checkUrl(v, true) },
+  image: {
+    url: (v) => checkUrl(v, false),
+    alt: (v) => checkText(v, 300),
+    link: (v) => checkUrl(v, true),
+    width: (v) => (isInt(v) && v >= 80 && v <= 536 ? null : "Must be a whole number from 80 to 536."),
+    align: (v) => (v === "left" || v === "center" ? null : "Must be left or center."),
+  },
   button: {
     label: (v) => checkText(v, 100),
     url: (v) => checkUrl(v, false),

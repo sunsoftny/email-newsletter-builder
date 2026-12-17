@@ -16,14 +16,16 @@ import { useInsertable } from "./insert";
 type Change = (block: Block, merge?: string) => void;
 
 /** A textarea that looks like the email text it edits. */
-function InlineText({ value, onChange, style, label, mergeKey }: {
+function InlineText({ value, onChange, style, label, mergeKey, format }: {
   value: string;
   onChange: (v: string) => void;
   style?: CSSProperties;
   label: string;
   mergeKey: string;
+  /** Allows **bold**, *italic* and links (the buttons and Ctrl/Cmd + B, I, K). */
+  format?: boolean;
 }) {
-  const insertable = useInsertable(onChange);
+  const insertable = useInsertable(onChange, { format });
   return (
     <textarea
       aria-label={label}
@@ -54,10 +56,15 @@ function BlockBody({ block, index, onChange, firstName }: { block: Block; index:
         />
       );
     case "text":
-      return <InlineText label={`Text ${index + 1}`} mergeKey={key} value={block.text} onChange={(text) => onChange({ ...block, text }, key)} style={BODY_TEXT} />;
+      return <InlineText label={`Text ${index + 1}`} mergeKey={key} format value={block.text} onChange={(text) => onChange({ ...block, text }, key)} style={BODY_TEXT} />;
     case "image":
       return block.url ? (
-        <img src={block.url} alt={block.alt ?? ""} className="enb-image" />
+        <img
+          src={block.url}
+          alt={block.alt ?? ""}
+          className="enb-image"
+          style={block.width ? { maxWidth: block.width, marginLeft: block.align === "left" ? 0 : "auto", marginRight: "auto" } : undefined}
+        />
       ) : (
         <div className="enb-image-empty">Image · upload one or paste a URL in the panel</div>
       );
@@ -83,7 +90,7 @@ function BlockBody({ block, index, onChange, firstName }: { block: Block; index:
             return (
               <div key={c} className="enb-column">
                 <InlineText label={`Column ${c + 1} heading`} mergeKey={`${key}-${c}h`} value={col.heading ?? ""} onChange={(heading) => set({ heading })} style={{ fontSize: 15, fontWeight: 600, color: "#0e0e11" }} />
-                <InlineText label={`Column ${c + 1} text`} mergeKey={`${key}-${c}t`} value={col.text ?? ""} onChange={(text) => set({ text })} style={BODY_TEXT} />
+                <InlineText label={`Column ${c + 1} text`} mergeKey={`${key}-${c}t`} format value={col.text ?? ""} onChange={(text) => set({ text })} style={BODY_TEXT} />
               </div>
             );
           })}

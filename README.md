@@ -4,7 +4,7 @@ A block-based newsletter editor for React, and a renderer that turns the blocks 
 
 - **Blocks, not free-form HTML.** A newsletter is a list of blocks (heading, text, image, button, two columns, social links, divider, spacer, footer), stored as plain JSON.
 - **Email-safe output.** `renderHtml` builds a 600px table layout with inline styles only: no scripts, no `<style>`, no classes. Every piece of text is escaped. Two-column blocks stack on phones without media queries.
-- **Drag and drop, keyboard and undo.** Drag blocks from the palette or reorder them by their grip. Arrow keys, Alt+arrows, Delete and Ctrl/Cmd+Z work too.
+- **Drag and drop, keyboard and undo.** Drag blocks from the palette or reorder them by their grip. Arrow keys, Alt+arrows, Delete and Ctrl/Cmd+Z work too, and Ctrl/Cmd + B, I and K format text.
 - **Personalisation.** `{{first_name}}`, `{{email}}` and other variables pass through the renderer untouched, for your sending service to fill in per contact.
 - **Bring your own backend.** Image upload, saving and sending are callbacks; the package makes no network requests.
 - **Renders anywhere.** The renderer has no React dependency and runs in Node, edge runtimes and the browser.
@@ -78,16 +78,22 @@ The HTML contains `{{unsubscribe_url}}` in its footer, plus any variables the au
 | Type | Fields |
 |---|---|
 | `heading` | `text` (required, up to 200 characters), `level` (1 or 2) |
-| `text` | `text` (required, up to 5,000) |
-| `image` | `url` (required, http or https), `alt`, `link` (URL or `null`) |
+| `text` | `text` (required, up to 5,000), with inline formatting (below) |
+| `image` | `url` (required, http or https), `alt`, `link` (URL or `null`), `width` (80 to 536 px; 536, the full column, by default), `align` (`left` or `center`, the default; for narrower images) |
 | `button` | `label` (required, up to 100), `url` (required), `color` (`#rrggbb`), `align` (`left`, `center` or `full`), `radius` (0 to 24) |
-| `columns` | `columns`: exactly two `{ heading?, text? }` |
+| `columns` | `columns`: exactly two `{ heading?, text? }`; `text` takes inline formatting. Side by side on desktop, stacked on phones |
 | `social` | `links`: 1 to 8 `{ network, url }`, where `network` is `facebook`, `instagram`, `linkedin`, `x`, `youtube`, `tiktok`, `github` or `website`; `align` (`left` or `center`, the default). Rendered as a row of named links |
 | `divider` | none |
 | `spacer` | `height` (4 to 120) |
 | `footer` | `text`, `address`. The unsubscribe link is always added; without a footer block a standard one is used |
 
 A newsletter has at most 60 blocks. Line breaks in text are kept.
+
+### Inline formatting
+
+Text blocks and column text take `**bold**`, `*italic*` and `[label](https://link)`. Bold and italic can hold a link; nothing else nests. Markup that is not well formed is shown as typed: a marker next to a space (`5 * 3`), across a line break, or a link that is not http(s). Headings, button labels and the footer stay plain. In the plain-text version the markers are dropped and links are written as `label (https://link)`.
+
+In the editor, select text and use the Bold, Italic and Link buttons, or Ctrl/Cmd + B, I and K. A link selects its `https://` so you can paste the address over it.
 
 ## Building your own layout
 

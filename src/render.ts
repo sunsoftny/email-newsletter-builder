@@ -58,17 +58,66 @@ function heading(b: HeadingBlock) {
   return `<${tag} style="margin:${top}px 0 12px 0;font-size:${size}px;line-height:${line}px;font-weight:600;color:#0e0e11;">${e(b.text)}</${tag}>`;
 }
 
+// Inline formatting in text blocks and column text: **bold**, *italic* and
+// [label](https://link). Markup that is not well formed stays as typed: a
+// marker next to a space, a line break inside, or a link that is not http(s).
+// Bold and italic may hold links; nothing else nests. Sendfern's Python
+// renderer uses the same pattern, and fixtures/render.json checks both agree.
+const LINK = String.raw`\[([^\[\]\n]+)\]\((https?://[^ \t\r\n<>"'{}()]+)\)`;
+const INNER = String.raw`([^ \t\r\n*](?:[^*\n]*[^ \t\r\n*])?)`;
+const INLINE = new RegExp(String.raw`${LINK}|\*\*${INNER}\*\*|\*${INNER}\*`, "g");
+const LINKS = new RegExp(LINK, "g");
+
+type Token = RegExpMatchArray;
+
+function format(text: string, pattern: RegExp, token: (m: Token) => string) {
+  let out = "";
+  let at = 0;
+  for (const m of text.matchAll(pattern)) {
+    out += e(text.slice(at, m.index)) + token(m);
+    at = m.index! + m[0].length;
+  }
+  return out + e(text.slice(at));
+}
+
+const anchor = (m: Token) => `<a href="${escapeHtml(m[2])}" style="color:#2a64e0;text-decoration:underline;">${e(m[1])}</a>`;
+
+/** Escaped text with its inline formatting as HTML. */
+function rich(text: string | undefined) {
+  return format(text || "", INLINE, (m) => {
+    if (m[2]) return anchor(m);
+    const [tag, inner] = m[3] !== undefined ? ["strong", m[3]] : ["em", m[4]];
+    return `<${tag}>${format(inner, LINKS, anchor)}</${tag}>`;
+  });
+}
+
+/** Inline formatting for the text version: markers dropped, links as "label (url)". */
+function plainText(text: string | undefined) {
+  const spell = (label: string, url: string) => `${label} (${url})`;
+  return (text || "").replace(INLINE, (_, label: string, url: string | undefined, bold: string | undefined, italic: string) =>
+    url ? spell(label, url) : (bold ?? italic).replace(LINKS, (_m, l: string, u: string) => spell(l, u)),
+  );
+}
+
 function text(b: TextBlock) {
-  return `<p style="margin:0 0 16px 0;">${e(b.text)}</p>`;
+  return `<p style="margin:0 0 16px 0;">${rich(b.text)}</p>`;
 }
 
 function image(b: ImageBlock) {
+  // Full width (536px) unless a narrower width is set; a narrower image is
+  // centred, or left-aligned, and shrinks with the screen like the rest.
+  const width = int(b.width, 80, 536, 536);
+  const align = b.align === "left" ? "left" : "center";
+  const narrow = width !== 536;
+  const margin = narrow ? (align === "left" ? "margin:0;" : "margin:0 auto;") : "";
   let img =
-    `<img src="${escapeHtml(link(b.url) ?? "")}" alt="${escapeHtml(b.alt ?? "")}" width="536" ` +
-    'style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:6px;">';
+    `<img src="${escapeHtml(link(b.url) ?? "")}" alt="${escapeHtml(b.alt ?? "")}" width="${width}" ` +
+    `style="display:block;width:100%;max-width:${width}px;height:auto;border:0;border-radius:6px;${margin}">`;
   const href = link(b.link);
-  if (href) img = `<a href="${escapeHtml(href)}" style="display:block;">${img}</a>`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr><td style="padding:0;">${img}</td></tr></table>`;
+  // Only the image is clickable, not the space beside a narrow one.
+  if (href) img = `<a href="${escapeHtml(href)}" style="display:${narrow ? "inline-block" : "block"};">${img}</a>`;
+  const td = narrow ? `<td align="${align}" style="padding:0;">` : '<td style="padding:0;">';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr>${td}${img}</td></tr></table>`;
 }
 
 function button(b: ButtonBlock) {
@@ -103,7 +152,7 @@ const MSO_CLOSE = "<!--[if mso]></td></tr></table><![endif]-->";
 function column(c: Column) {
   const content =
     (c.heading ? `<p style="margin:0 0 6px 0;font-weight:600;color:#0e0e11;">${e(c.heading)}</p>` : "") +
-    (c.text ? `<p style="margin:0;">${e(c.text)}</p>` : "");
+    (c.text ? `<p style="margin:0;">${rich(c.text)}</p>` : "");
   return (
     '<div style="display:inline-block;width:100%;max-width:266px;vertical-align:top;font-size:15px;line-height:24px;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
@@ -222,8 +271,10 @@ export function renderText(blocks: Block[]): string {
   for (const b of blocks) {
     switch (b.type) {
       case "heading":
-      case "text":
         parts.push(b.text);
+        break;
+      case "text":
+        parts.push(plainText(b.text));
         break;
       case "image": {
         const label = b.alt || "Image";
@@ -237,7 +288,7 @@ export function renderText(blocks: Block[]): string {
         break;
       }
       case "columns":
-        parts.push(...b.columns.map((c) => [c.heading, c.text].filter(Boolean).join("\n")));
+        parts.push(...b.columns.map((c) => [c.heading, plainText(c.text)].filter(Boolean).join("\n")));
         break;
       case "social":
         parts.push(socialLinks(b).map(({ label, href }) => `${label}: ${href}`).join("\n"));

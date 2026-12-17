@@ -373,3 +373,8 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* Formatting buttons for text: neutral, unlike the remove buttons. */
+.enb-format-bar { display: flex; gap: 4px; }
+.enb-format-bar .enb-icon-button:hover { color: var(--enb-text); border-color: var(--enb-text-muted); }
+.enb-help code { font-family: var(--enb-font-mono, ui-monospace, monospace); font-size: 0.95em; }

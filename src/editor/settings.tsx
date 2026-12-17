@@ -3,7 +3,7 @@
 // Settings for the selected block.
 import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode } from "react";
 
-import { Plus, X } from "lucide-react";
+import { Bold, Italic, Link, Plus, X } from "lucide-react";
 
 import {
   BUTTON_COLORS,
@@ -16,7 +16,8 @@ import {
   type SocialBlock,
   type SocialNetwork,
 } from "../blocks";
-import { useInsertable } from "./insert";
+import type { FormatKind } from "./format";
+import { useInsert, useInsertable } from "./insert";
 
 type Change = (block: Block, merge?: string) => void;
 
@@ -52,8 +53,37 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
   );
 }
 
-function TextSetting({ label, value, onChange, multiline, help }: { label: string; value: string; onChange: (v: string) => void; multiline?: boolean; help?: ReactNode }) {
-  const insertable = useInsertable(onChange);
+/** Bold, italic and link for the text field focused last (Ctrl/Cmd + B, I, K work there too). */
+function FormatBar() {
+  const { format } = useInsert();
+  const buttons: [FormatKind, string, typeof Bold][] = [["bold", "Bold", Bold], ["italic", "Italic", Italic], ["link", "Link", Link]];
+  return (
+    <div className="enb-field">
+      <div role="toolbar" aria-label="Formatting" className="enb-format-bar">
+        {buttons.map(([kind, label, Icon]) => (
+          <button
+            key={kind}
+            type="button"
+            aria-label={label}
+            title={`${label} (Ctrl or ⌘ + ${label[0] === "L" ? "K" : label[0]})`}
+            // Keep the focus, and the selection, in the text being formatted.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => format(kind)}
+            className="enb-icon-button"
+          >
+            <Icon aria-hidden />
+          </button>
+        ))}
+      </div>
+      <p className="enb-help">
+        Select text, then choose a style. Or type <code>**bold**</code>, <code>*italic*</code> or <code>[label](https://…)</code>.
+      </p>
+    </div>
+  );
+}
+
+function TextSetting({ label, value, onChange, multiline, help, format }: { label: string; value: string; onChange: (v: string) => void; multiline?: boolean; help?: ReactNode; format?: boolean }) {
+  const insertable = useInsertable(onChange, { format });
   return (
     <Field label={label} help={help}>
       {multiline ? (
@@ -77,7 +107,8 @@ function UrlSetting({ label, value, onChange, optional }: { label: string; value
 /** Uploads an image and resolves to its public URL. */
 export type UploadImage = (file: File) => Promise<string>;
 
-const UPLOAD_HELP = "PNG, JPEG or GIF. Shown 536px wide.";
+const UPLOAD_HELP = "PNG, JPEG or GIF. Shown up to 536px wide.";
+const FULL_WIDTH = 536;
 
 function ImageSettings({ block, onChange, onUploadImage, onError, uploadHelp = UPLOAD_HELP }: { block: ImageBlock; onChange: Change; onUploadImage?: UploadImage; onError?: (error: unknown) => void; uploadHelp?: ReactNode }) {
   const [uploading, setUploading] = useState(false);
@@ -109,6 +140,24 @@ function ImageSettings({ block, onChange, onUploadImage, onError, uploadHelp = U
       <UrlSetting label="Image URL" value={block.url} onChange={(url) => onChange({ ...block, url }, "image-url")} />
       <TextSetting label="Alt text" value={block.alt ?? ""} onChange={(alt) => onChange({ ...block, alt }, "image-alt")} help="Describes the image for screen readers and when images are off." />
       <UrlSetting label="Link" optional value={block.link ?? ""} onChange={(link) => onChange({ ...block, link: link || null }, "image-link")} />
+      <Field label={`Width · ${block.width ?? FULL_WIDTH}px`} help={(block.width ?? FULL_WIDTH) === FULL_WIDTH ? "Full width. Narrower suits logos and icons." : "Shrinks to fit on phones."}>
+        <input
+          type="range"
+          min={80}
+          max={FULL_WIDTH}
+          value={block.width ?? FULL_WIDTH}
+          onChange={(e) => {
+            const width = Number(e.target.value);
+            // Full width is the default, so it is stored as no width (and no alignment).
+            const { width: _w, align, ...rest } = block;
+            onChange(width === FULL_WIDTH ? rest : { ...rest, width, ...(align ? { align } : {}) }, "image-width");
+          }}
+          className="enb-range"
+        />
+      </Field>
+      {(block.width ?? FULL_WIDTH) < FULL_WIDTH && (
+        <Segmented label="Alignment" value={block.align ?? "center"} options={[["left", "Left"], ["center", "Center"]]} onChange={(align) => onChange({ ...block, align })} />
+      )}
     </>
   );
 }
@@ -199,7 +248,12 @@ function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: Bl
         </>
       );
     case "text":
-      return <TextSetting label="Text" multiline value={block.text} onChange={(text) => onChange({ ...block, text }, "s-text")} />;
+      return (
+        <>
+          <FormatBar />
+          <TextSetting label="Text" multiline format value={block.text} onChange={(text) => onChange({ ...block, text }, "s-text")} />
+        </>
+      );
     case "image":
       return <ImageSettings block={block} onChange={onChange} onUploadImage={onUploadImage} onError={onError} uploadHelp={uploadHelp} />;
     case "button":
@@ -238,6 +292,7 @@ function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: Bl
     case "columns":
       return (
         <>
+          <FormatBar />
           {block.columns.map((col, i) => (
             <fieldset key={i} className="enb-fieldset">
               <legend className="enb-legend">Column {i + 1}</legend>
@@ -246,6 +301,7 @@ function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: Bl
                   key={k}
                   label={k === "heading" ? "Heading" : "Text"}
                   multiline={k === "text"}
+                  format={k === "text"}
                   value={col[k] ?? ""}
                   onChange={(v) => onChange({ ...block, columns: block.columns.map((c, j) => (j === i ? { ...c, [k]: v } : c)) }, `s-col${i}${k}`)}
                 />

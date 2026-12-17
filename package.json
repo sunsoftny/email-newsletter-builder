@@ -1,6 +1,6 @@
 {
   "name": "email-newsletter-builder",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "A block-based newsletter editor for React, with a renderer that turns the blocks into email-safe HTML and plain text.",
   "keywords": [
     "react",

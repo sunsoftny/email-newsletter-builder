@@ -73,6 +73,43 @@ describe("renderHtml", () => {
     expect(out.indexOf("First")).toBeLessThan(out.indexOf("Second"));
   });
 
+  it("formats bold, italic and links in text and column text, and nothing else", () => {
+    const out = renderHtml([
+      { type: "text", text: "Hi **{{first_name}}**, *new* [docs](https://a.io/d?a=1&b=2) **[Shop](https://a.io/s)**" },
+      { type: "columns", columns: [{ heading: "**H**", text: "See *this*" }, {}] },
+      { type: "heading", text: "**Plain**" },
+    ]);
+    lint(out);
+    const a = (href: string, label: string) => `<a href="${href}" style="color:#2a64e0;text-decoration:underline;">${label}</a>`;
+    expect(out).toContain(`Hi <strong>{{first_name}}</strong>, <em>new</em> ${a("https://a.io/d?a=1&amp;b=2", "docs")} <strong>${a("https://a.io/s", "Shop")}</strong>`);
+    expect(out).toContain("See <em>this</em>");
+    expect(out).toContain(">**H**</p>");
+    expect(out).toContain(">**Plain**</h1>");
+  });
+
+  it("leaves markup that is not well formed as typed", () => {
+    const body = (text: string) => renderHtml([{ type: "text", text }]).split('<p style="margin:0 0 16px 0;">')[1].split("</p>")[0];
+    expect(body("5 * 3 * 2 and ** spaced **")).toBe("5 * 3 * 2 and ** spaced **");
+    expect(body("[x](javascript:alert(1)) [z]({{unsubscribe_url}})")).toBe("[x](javascript:alert(1)) [z]({{unsubscribe_url}})");
+    expect(body('[a](https://x.io/"onmouseover=) *<b>*')).toBe("[a](https://x.io/&quot;onmouseover=) <em>&lt;b&gt;</em>");
+    expect(body("**two\nlines**")).toBe("**two<br>lines**");
+  });
+
+  it("drops the markers in the text version and spells links out", () => {
+    expect(renderText([{ type: "text", text: "Hi **you**, *new* [docs](https://a.io/d)" }])).toMatch(/^Hi you, new docs \(https:\/\/a\.io\/d\)\n\n/);
+  });
+
+  it("sizes and aligns narrower images, and only the image is the link", () => {
+    expect(renderHtml([{ type: "image", url: "https://a.io/x.png", width: 536, align: "left" }])).toBe(renderHtml([{ type: "image", url: "https://a.io/x.png" }]));
+    const out = renderHtml([
+      { type: "image", url: "https://a.io/logo.png", width: 160 },
+      { type: "image", url: "https://a.io/l.png", width: 200, align: "left", link: "https://a.io" },
+    ]);
+    lint(out);
+    expect(out).toContain('<td align="center" style="padding:0;"><img src="https://a.io/logo.png" alt="" width="160" style="display:block;width:100%;max-width:160px;height:auto;border:0;border-radius:6px;margin:0 auto;">');
+    expect(out).toContain('<td align="left" style="padding:0;"><a href="https://a.io" style="display:inline-block;"><img src="https://a.io/l.png" alt="" width="200" ');
+  });
+
   it("picks readable button text", () => {
     expect(textColorFor("#f5f5f5")).toBe("#0e0e11");
     expect(textColorFor("#111111")).toBe("#ffffff");
@@ -90,6 +127,13 @@ describe("renderHtml without validation first", () => {
     expect(evil({ type: "spacer", height: '1px"><script>' })).toContain("height:24px;");
     expect(evil({ type: "spacer", height: 500 })).toContain("height:24px;");
     expect(evil({ type: "heading", text: "x", level: 'script><script>alert(1)</script' })).toContain("<h1 ");
+  });
+
+  it("keeps image widths in range", () => {
+    const out = renderHtml([{ type: "image", url: "https://a.io/x.png", width: 9999, align: "right" } as unknown as Block]);
+    expect(out).toContain('width="536"');
+    expect(out).not.toContain("9999");
+    expect(out).not.toContain("right");
   });
 
   it("drops links that are not http(s)", () => {
