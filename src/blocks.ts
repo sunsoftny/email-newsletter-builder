@@ -1,0 +1,207 @@
+// The block model: what a newsletter is made of, the defaults a new block
+// starts with, and the rules a valid block follows.
+//
+// fixtures/schema.json lists every block type and its fields (a test keeps it
+// equal to BLOCK_FIELDS), so a server in another language can check that it
+// accepts exactly the same blocks.
+
+export type HeadingBlock = { type: "heading"; text: string; level?: 1 | 2 };
+export type TextBlock = { type: "text"; text: string };
+export type ImageBlock = { type: "image"; url: string; alt?: string; link?: string | null };
+export type ButtonBlock = {
+  type: "button";
+  label: string;
+  url: string;
+  color?: string;
+  align?: "left" | "center" | "full";
+  radius?: number;
+};
+export type Column = { heading?: string; text?: string };
+export type ColumnsBlock = { type: "columns"; columns: Column[] };
+export type DividerBlock = { type: "divider" };
+export type SpacerBlock = { type: "spacer"; height?: number };
+export type FooterBlock = { type: "footer"; text?: string; address?: string };
+
+export type Block =
+  | HeadingBlock
+  | TextBlock
+  | ImageBlock
+  | ButtonBlock
+  | ColumnsBlock
+  | DividerBlock
+  | SpacerBlock
+  | FooterBlock;
+
+export type BlockType = Block["type"];
+
+export const MAX_BLOCKS = 60;
+
+/** Every block type, its fields, and whether each field is required. */
+export const BLOCK_FIELDS: Record<BlockType, Record<string, boolean>> = {
+  heading: { text: true, level: false },
+  text: { text: true },
+  image: { url: true, alt: false, link: false },
+  button: { label: true, url: true, color: false, align: false, radius: false },
+  columns: { columns: true },
+  divider: {},
+  spacer: { height: false },
+  footer: { text: false, address: false },
+};
+
+export const BLOCK_TYPES = Object.keys(BLOCK_FIELDS) as BlockType[];
+
+export const BLOCK_LABELS: Record<BlockType, string> = {
+  heading: "Heading",
+  text: "Text",
+  image: "Image",
+  button: "Button",
+  columns: "Two columns",
+  divider: "Divider",
+  spacer: "Spacer",
+  footer: "Footer",
+};
+
+/** The blocks offered in the editor's palette, in order. */
+export const PALETTE: BlockType[] = ["heading", "text", "image", "button", "columns", "divider", "spacer", "footer"];
+
+export const BUTTON_COLORS = [
+  { value: "#2a64e0", name: "Blue" },
+  { value: "#0e0e11", name: "Black" },
+  { value: "#137a39", name: "Green" },
+  { value: "#b45309", name: "Orange" },
+];
+
+/** A block as dropped in from the palette. */
+export function newBlock(type: BlockType): Block {
+  switch (type) {
+    case "heading":
+      return { type, text: "Heading", level: 2 };
+    case "text":
+      return { type, text: "Write something. Use {{first_name}} to greet each contact." };
+    case "image":
+      return { type, url: "", alt: "", link: null };
+    case "button":
+      return { type, label: "Read more", url: "https://", color: "#2a64e0", align: "left", radius: 6 };
+    case "columns":
+      return { type, columns: [{ heading: "First", text: "A short line." }, { heading: "Second", text: "Another short line." }] };
+    case "divider":
+      return { type };
+    case "spacer":
+      return { type, height: 24 };
+    case "footer":
+      return { type, text: "You are receiving this because you subscribed.", address: "" };
+  }
+}
+
+/** A sensible first newsletter. */
+export const STARTER: Block[] = [
+  { type: "heading", text: "What's new this month", level: 1 },
+  { type: "text", text: "Hi {{first_name}}, here is a short update on what we shipped and what comes next." },
+  { type: "button", label: "Read more", url: "https://", color: "#2a64e0", align: "left", radius: 6 },
+  { type: "footer", text: "You are receiving this because you subscribed.", address: "" },
+];
+
+/** The personalisation variables offered by default. */
+export const VARIABLES = ["{{first_name}}", "{{last_name}}", "{{email}}", "{{unsubscribe_url}}"];
+
+/** Fills the standard variables with a sample contact, for the editing view. */
+export function fillSample(text: string, firstName: string) {
+  return text
+    .replaceAll(/\{\{\s*first_name\s*\}\}/g, firstName)
+    .replaceAll(/\{\{\s*last_name\s*\}\}/g, "Doe")
+    .replaceAll(/\{\{\s*email\s*\}\}/g, "jane@example.com");
+}
+
+const URL_RE = /^https?:\/\/[^\s<>"'{}]+$/;
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+
+export const isHttpUrl = (s: string | null | undefined) => Boolean(s && URL_RE.test(s));
+
+// -- validation ---------------------------------------------------------------
+
+/** Why a list of blocks is invalid: `index` and `field` say where, when known. */
+export type BlockError = { index?: number; field?: string; message: string };
+
+const isInt = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
+/** Length in code points, as most servers count it. */
+const length = (s: string) => [...s].length;
+
+function checkText(value: unknown, max: number) {
+  if (typeof value !== "string") return "Must be a string.";
+  return length(value) > max ? `At most ${max} characters.` : null;
+}
+
+function checkUrl(value: unknown, nullable: boolean) {
+  if (value === null && nullable) return null;
+  return typeof value === "string" && value.length <= 2000 && URL_RE.test(value) ? null : "Must be an http(s) URL.";
+}
+
+function checkColumns(value: unknown) {
+  if (!Array.isArray(value) || value.length !== 2) return "Must be exactly 2 columns.";
+  for (const column of value) {
+    if (typeof column !== "object" || column === null || Array.isArray(column) || Object.keys(column).some((k) => k !== "heading" && k !== "text")) {
+      return "Each column has only 'heading' and 'text'.";
+    }
+    for (const [key, max] of [["heading", 200], ["text", 2000]] as const) {
+      if (Object.hasOwn(column, key)) {
+        const problem = checkText((column as Column)[key], max);
+        if (problem) return `Column ${key}: ${problem}`;
+      }
+    }
+  }
+  return null;
+}
+
+const CHECKS: Record<BlockType, Record<string, (v: unknown) => string | null>> = {
+  heading: { text: (v) => checkText(v, 200), level: (v) => (v === 1 || v === 2 ? null : "Must be 1 or 2.") },
+  text: { text: (v) => checkText(v, 5000) },
+  image: { url: (v) => checkUrl(v, false), alt: (v) => checkText(v, 300), link: (v) => checkUrl(v, true) },
+  button: {
+    label: (v) => checkText(v, 100),
+    url: (v) => checkUrl(v, false),
+    color: (v) => (typeof v === "string" && HEX_RE.test(v) ? null : "Must be a 6-digit hex colour like #2a64e0."),
+    align: (v) => (v === "left" || v === "center" || v === "full" ? null : "Must be left, center or full."),
+    radius: (v) => (isInt(v) && v >= 0 && v <= 24 ? null : "Must be a whole number from 0 to 24."),
+  },
+  columns: { columns: checkColumns },
+  divider: {},
+  spacer: { height: (v) => (isInt(v) && v >= 4 && v <= 120 ? null : "Must be a whole number from 4 to 120.") },
+  footer: { text: (v) => checkText(v, 1000), address: (v) => checkText(v, 300) },
+};
+
+/** The first problem with `value` as a list of blocks, or null if it is valid. */
+export function validateBlocks(value: unknown): BlockError | null {
+  if (!Array.isArray(value)) return { message: "Must be a list of blocks." };
+  if (value.length > MAX_BLOCKS) return { message: `At most ${MAX_BLOCKS} blocks.` };
+  for (const [index, block] of value.entries()) {
+    const type = (block as { type?: unknown } | null)?.type;
+    // Object.hasOwn, not `in`: "toString" or "constructor" must not count as a block type or field.
+    if (typeof block !== "object" || block === null || Array.isArray(block) || typeof type !== "string" || !Object.hasOwn(BLOCK_FIELDS, type)) {
+      return { index, field: "type", message: `Must be one of: ${BLOCK_TYPES.join(", ")}.` };
+    }
+    const fields = BLOCK_FIELDS[type as BlockType];
+    const unknown = Object.keys(block).filter((k) => k !== "type" && !Object.hasOwn(fields, k)).sort();
+    if (unknown.length) return { index, field: unknown[0], message: "Unknown field for this block type." };
+    for (const [field, required] of Object.entries(fields)) {
+      if (!Object.hasOwn(block, field)) {
+        if (required) return { index, field, message: "This field is required." };
+        continue;
+      }
+      const message = CHECKS[type as BlockType][field]((block as Record<string, unknown>)[field]);
+      if (message) return { index, field, message };
+    }
+  }
+  return null;
+}
+
+/**
+ * What still has to be filled in before a block can be saved, in words for
+ * the editor ("add a link starting with https://"), or null.
+ */
+export function blockProblem(b: Block): string | null {
+  if (b.type === "image" && !isHttpUrl(b.url)) return "add an image or an image URL";
+  if (b.type === "image" && b.link && !isHttpUrl(b.link)) return "the link must start with https://";
+  if (b.type === "button" && !isHttpUrl(b.url)) return "add a link starting with https://";
+  if (b.type === "button" && b.color && !HEX_RE.test(b.color)) return "the colour must be like #2a64e0";
+  return null;
+}

@@ -1,9 +1,12 @@
-export * from './components/EmailEditor';
-export * from './components/SignupFormBuilder';
-
-export * from './lib/types';
-export * from './lib/export';
-export * from './lib/sample-templates';
-export * from './store/editorSlice';
-// Re-exporting utils if helpful
-export { cn } from './lib/utils';
+// The editor (React) and the block model. The renderer alone, with no React,
+// is also available as "email-newsletter-builder/render".
+export * from "./blocks";
+export * from "./render";
+export { HISTORY_LIMIT, useHistory } from "./history";
+export { Canvas, type CanvasProps } from "./editor/canvas";
+export { BLOCK_ICONS, BuilderDnd, CanvasDrop, PaletteItem } from "./editor/dnd";
+export { InsertProvider, useInsert, useInsertable, useInsertRegister, type InsertTarget } from "./editor/insert";
+export { NewsletterEditor, type NewsletterEditorProps } from "./editor/newsletter-editor";
+export { Palette, Variables } from "./editor/palette";
+export { BlockSettings, Field, type BlockSettingsProps, type UploadImage } from "./editor/settings";
+export { useBlockEditor, type BlockEditor, type BlockEditorOptions, type Notify } from "./editor/use-block-editor";

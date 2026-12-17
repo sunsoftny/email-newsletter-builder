@@ -1,12 +1,10 @@
-import { defineConfig } from 'tsup';
+import { defineConfig } from "tsup";
 
-export default defineConfig({
-    entry: ['src/index.ts'],
-    format: ['cjs', 'esm'],
-    dts: true,
-    splitting: false,
-    sourcemap: true,
-    clean: true,
-    external: ['react', 'react-dom', 'next'],
-    injectStyle: false, // We will output css separately
-});
+const shared = { format: ["esm", "cjs"] as ("esm" | "cjs")[], dts: true, sourcemap: true, external: ["react", "react-dom"] };
+
+export default defineConfig([
+  // The editor uses hooks and browser events; Next.js needs "use client" to treat it as client code.
+  { ...shared, entry: { index: "src/index.ts" }, banner: { js: '"use client";' } },
+  // The model and renderer run anywhere, including React Server Components and plain Node.
+  { ...shared, entry: { render: "src/server.ts" } },
+]);

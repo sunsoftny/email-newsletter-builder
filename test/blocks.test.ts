@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { BLOCK_FIELDS, BLOCK_LABELS, blockProblem, fillSample, MAX_BLOCKS, newBlock, PALETTE, STARTER, validateBlocks } from "../src/server";
+
+const error = (value: unknown) => validateBlocks(value);
+
+describe("validateBlocks", () => {
+  it("applies the rules, naming the block and field", () => {
+    expect(error([{ type: "video" }])).toEqual({ index: 0, field: "type", message: "Must be one of: heading, text, image, button, columns, divider, spacer, footer." });
+    expect(error([{ type: "text", text: "x", font: "Comic" }])).toMatchObject({ index: 0, field: "font", message: "Unknown field for this block type." });
+    expect(error([{ type: "image", url: "javascript:alert(1)" }])).toMatchObject({ field: "url", message: "Must be an http(s) URL." });
+    expect(error([{ type: "image", url: "https://a.io/{{x}}" }])).toMatchObject({ field: "url" });
+    expect(error([{ type: "button", label: "x", url: "https://a.io", color: "red" }])).toMatchObject({ field: "color" });
+    expect(error([{ type: "button", label: "x", url: "https://a.io", align: "right" }])).toMatchObject({ field: "align" });
+    expect(error([{ type: "button", label: "x", url: "https://a.io", radius: 30 }])).toMatchObject({ field: "radius" });
+    expect(error([{ type: "button", label: "x", url: "https://a.io", radius: true }])).toMatchObject({ field: "radius" });
+    expect(error([{ type: "columns", columns: [{ text: "a" }] }])).toMatchObject({ field: "columns", message: "Must be exactly 2 columns." });
+    expect(error([{ type: "columns", columns: [{ x: 1 }, {}] }])).toMatchObject({ message: "Each column has only 'heading' and 'text'." });
+    expect(error([{ type: "heading", text: "x", level: 3 }])).toMatchObject({ field: "level" });
+    expect(error([{ type: "heading" }])).toMatchObject({ field: "text", message: "This field is required." });
+    expect(error([{ type: "heading", text: "x".repeat(201) }])).toMatchObject({ message: "At most 200 characters." });
+    expect(error(Array(MAX_BLOCKS + 1).fill({ type: "divider" }))).toEqual({ message: "At most 60 blocks." });
+    expect(error("nope")).toEqual({ message: "Must be a list of blocks." });
+  });
+
+  it("is not fooled by built-in object properties", () => {
+    expect(error([{ type: "toString" }])).toMatchObject({ index: 0, field: "type" });
+    expect(error([{ type: "constructor" }])).toMatchObject({ index: 0, field: "type" });
+    expect(error([{ type: "text", text: "x", constructor: "y" }])).toMatchObject({ field: "constructor", message: "Unknown field for this block type." });
+    expect(error([{ type: "text", text: "x", toString: "y" }])).toMatchObject({ field: "toString" });
+    expect(error([{ type: "columns", columns: [{ text: "a", constructor: 1 }, {}] }])).toMatchObject({ message: "Each column has only 'heading' and 'text'." });
+  });
+
+  it("counts characters, not UTF-16 units", () => {
+    expect(error([{ type: "heading", text: "🎉".repeat(200) }])).toBeNull();
+  });
+
+  it("accepts every new block once its required parts are filled in", () => {
+    for (const type of PALETTE) {
+      const b = newBlock(type);
+      if (b.type === "image") b.url = "https://a.io/x.png";
+      if (b.type === "button") b.url = "https://a.io";
+      expect(validateBlocks([b]), type).toBeNull();
+    }
+    expect(validateBlocks(STARTER.map((b) => (b.type === "button" ? { ...b, url: "https://a.io" } : b)))).toBeNull();
+  });
+});
+
+describe("the model", () => {
+  it("labels every block type, and fixtures/schema.json lists the same fields", () => {
+    expect(Object.keys(BLOCK_LABELS)).toEqual(Object.keys(BLOCK_FIELDS));
+    const schema = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/schema.json"), "utf8"));
+    expect(schema).toEqual({ max_blocks: MAX_BLOCKS, blocks: BLOCK_FIELDS });
+  });
+
+  it("explains what a block still needs", () => {
+    expect(blockProblem({ type: "image", url: "" })).toBe("add an image or an image URL");
+    expect(blockProblem({ type: "image", url: "https://a.io/x.png", link: "ftp://x" })).toBe("the link must start with https://");
+    expect(blockProblem({ type: "button", label: "Go", url: "https://" })).toBe("add a link starting with https://");
+    expect(blockProblem({ type: "button", label: "Go", url: "https://a.io", color: "#12" })).toBe("the colour must be like #2a64e0");
+    expect(blockProblem({ type: "text", text: "" })).toBeNull();
+  });
+
+  it("fills in a sample contact", () => {
+    expect(fillSample("Hi {{ first_name }} {{last_name}} <{{email}}>", "Sam")).toBe("Hi Sam Doe <jane@example.com>");
+  });
+});

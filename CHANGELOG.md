@@ -1,76 +1,16 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-## [1.0.30] - 2026-01-26
+## 2.0.0
 
-### Features
-- **Native OpenAI Integration**: Replaced mock AI with real OpenAI implementation for Layout, Text, Image, and Analysis features using GPT-4o and DALL-E 3.
-- **CTA Over Image**: Added `backgroundImage` support to Sections, enabling "Hero" style layouts with text overlay.
-- **Media Gallery for Backgrounds**: Background Image input now supports the Media Gallery picker and AI generation.
-- **Enhanced Editor UX**:
-    - **Hover Labels**: Elements now show their type (e.g., "Button", "Text") on hover.
-    - **Add Section Button**: Quick "+" button appears between elements to insert new sections instantly.
-    - **Visual improvements**: Refined selection borders and drop indicators for a cleaner look (1px vs 2px).
-- **Graceful Error Handling**: Added robust validation for AI responses to prevent UI crashes if the API returns malformed data.
+A rewrite: a block-based editor with an email-safe renderer. Nothing from 1.x carries over; 1.x stays on the `v1` branch and as `email-newsletter-builder@1`.
 
-### Fixed
-- **API Routes**: Corrected template string escaping issues in Next.js API routes.
+- Eight block types (heading, text, image, button, two columns, divider, spacer, footer) stored as plain JSON.
+- `renderHtml` and `renderText`: table layout, inline styles, escaped text, `{{variables}}` kept, an unsubscribe link in every footer.
+- `validateBlocks`, with the same rules and messages as Sendfern's server.
+- `NewsletterEditor`, or the parts (`useBlockEditor`, `Canvas`, `Palette`, `BlockSettings`, `Variables`, `BuilderDnd`) for your own layout.
+- Drag and drop on dnd-kit, keyboard control, undo and redo, variable insertion at the cursor.
+- Theming through `--enb-*` CSS variables.
+- `email-newsletter-builder/render`: the model and renderer without React.
+- `fixtures/render.json` and `fixtures/schema.json` for testing other renderers.
 
-## [1.0.29] - 2026-01-13
-
-### Added
-- **Initial State Support**: Added `initialState` prop to `EmailEditor` to easily preload templates from APIs or databases.
-- **Documentation**: Updated README with examples on how to fetch and load templates.
-
-## [1.0.28] - 2026-01-13
-
-### Added
-- **Visual Editor Toggle**: Property panel now supports switching between a "Visual" text editor (default) and "Code" view for raw HTML.
-- **Premium Sample Templates**: Added "Ultimate Product Launch" and "Summer Lookbook" templates showcasing all available components (Video, Countdown, Product Grid).
-
-### Fixed
-- **Canvas Text Editing**: Resolved cursor jumping and focus issues when editing text elements directly on the canvas.
-- **HTML Rendering**: Text elements now correctly render HTML tags (h1, p, etc.) instead of displaying them as raw text.
-- **Template Deduplication**: Fixed a bug where sample templates were duplicating in LocalStorage on every reload.
-
-## [1.0.27] - 2026-01-13
-
-### Added
-- **Sample Templates**: Exported `SAMPLE_TEMPLATES` constant with "Welcome Email" and "Monthly Newsletter" presets to help developers get started quickly.
-- **Demo Enhancement**: The demo app now pre-loads these sample templates if no local data is found.
-
-## [1.0.26] - 2026-01-13
-
-### Added
-- **Testing Suite**: Added typically comprehensive testing infrastructure using **Vitest** and **React Testing Library**.
-- **Unit Tests**: Added test coverage for `TemplateListModal`, `ImageGalleryModal`, and `SubjectLineModal` to ensure component stability and correct failure handling.
-
-## [1.0.25] - 2026-01-13
-
-### Fixed
-- **Runtime Safety**: Added robust array checks for `templates`, `images`, and AI analysis results to prevent "map is not a function" crashes when APIs return invalid data.
-
-## [Unreleased]
-
-### Added
-- **Form Support**: Added `inputType`, `placeholder`, and `required` properties to `EditorElement` content type definition (preparation for Form Input blocks).
-
-## [1.0.24] - 2026-01-13
-
-### Documentation
-- **Data Structure**: Added detailed JSON schema documentation to `README.md` explaining the `EditorState` and `EditorElement` structure.
-
-## [1.0.23] - 2026-01-13
-
-### Added
-- **AI Integration**: Introduced `AiFeatures` interface for backend-agnostic AI capabilities.
-- **AI Text Assistant**: "✨ AI Magic" in Properties Panel to rewrite/fix text.
-- **AI Image Generation**: "✨" button in image inputs to generate images from prompts.
-- **Magic Layout Generator**: Build full newsletter layouts from text descriptions via `AiLayoutModal`.
-- **Smart Subject Line Optimizer**: Analyze content and suggest subject lines via `SubjectLineModal` and `content-scraper` utility.
-- **Developer Experience**: Added `src/lib/mock-ai.ts` for clean local development and demoing.
-- **Documentation**: Added `CONTRIBUTING.md` and updated `README.md` with "AI Integration" guide.
-
-### Fixed
-- **Next.js App Router Support**: Resolved "Event handlers cannot be passed to Client Component props" error by marking `src/app/page.tsx` as a Client Component.
-- **Type Definitions**: improved TypeScript interfaces for `EditorState` and `CanvasSettings`.
+Older entries: see the [`v1` branch](https://github.com/sunsoftny/email-newsletter-builder/blob/v1/CHANGELOG.md).
