@@ -432,6 +432,112 @@
       "images_without_alt": 4
     },
     {
+      "name": "boxes",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Boxed heading",
+          "level": 1,
+          "background": "#eef3fd"
+        },
+        {
+          "type": "heading",
+          "text": "Small",
+          "level": 2,
+          "padding": 8
+        },
+        {
+          "type": "text",
+          "text": "Text in a **yellow** box",
+          "background": "#fdf6e3",
+          "padding": 24
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/a.png",
+          "alt": "Full",
+          "background": "#f4f4f6",
+          "padding": 20,
+          "link": "https://acme.com"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/b.png",
+          "width": 520,
+          "background": "#f4f4f6"
+        },
+        {
+          "type": "image",
+          "url": "https://acme.com/c.png",
+          "width": 160,
+          "align": "left",
+          "padding": 0
+        },
+        {
+          "type": "button",
+          "label": "Centre",
+          "url": "https://acme.com",
+          "align": "center",
+          "background": "#edf7f0"
+        },
+        {
+          "type": "button",
+          "label": "Full",
+          "url": "https://acme.com",
+          "align": "full",
+          "padding": 48
+        },
+        {
+          "type": "columns",
+          "columns": [
+            {
+              "heading": "One",
+              "text": "a"
+            },
+            {
+              "heading": "Two",
+              "text": "b"
+            }
+          ],
+          "background": "#f4f4f6"
+        },
+        {
+          "type": "columns",
+          "columns": [
+            {
+              "text": "x"
+            },
+            {
+              "text": "y"
+            }
+          ],
+          "padding": 48
+        },
+        {
+          "type": "social",
+          "links": [
+            {
+              "network": "x",
+              "url": "https://x.com/acme"
+            }
+          ],
+          "background": "#FDF0F0",
+          "padding": 12
+        },
+        {
+          "type": "divider"
+        },
+        {
+          "type": "text",
+          "text": "Unboxed after"
+        }
+      ],
+      "preview_text": "",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n</head>\n<body style=\"margin:0;padding:0;background:#f4f4f6;\">\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f4f6;\">\n<tr><td align=\"center\" style=\"padding:32px 16px;\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;\">\n<tr><td style=\"padding:32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#33343a;\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td bgcolor=\"#eef3fd\" style=\"padding:16px;background:#eef3fd;border-radius:6px;\"><h1 style=\"margin:0;font-size:22px;line-height:30px;font-weight:600;color:#0e0e11;\">Boxed heading</h1></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:8px;\"><h2 style=\"margin:0;font-size:17px;line-height:24px;font-weight:600;color:#0e0e11;\">Small</h2></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td bgcolor=\"#fdf6e3\" style=\"padding:24px;background:#fdf6e3;border-radius:6px;\"><p style=\"margin:0;\">Text in a <strong>yellow</strong> box</p></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td bgcolor=\"#f4f4f6\" style=\"padding:20px;background:#f4f4f6;border-radius:6px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0;\"><tr><td style=\"padding:0;\"><a href=\"https://acme.com\" style=\"display:block;\"><img src=\"https://acme.com/a.png\" alt=\"Full\" width=\"496\" style=\"display:block;width:100%;max-width:496px;height:auto;border:0;border-radius:6px;\"></a></td></tr></table></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td bgcolor=\"#f4f4f6\" style=\"padding:16px;background:#f4f4f6;border-radius:6px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0;\"><tr><td style=\"padding:0;\"><img src=\"https://acme.com/b.png\" alt=\"\" width=\"504\" style=\"display:block;width:100%;max-width:504px;height:auto;border:0;border-radius:6px;\"></td></tr></table></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:0px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0;\"><tr><td align=\"left\" style=\"padding:0;\"><img src=\"https://acme.com/c.png\" alt=\"\" width=\"160\" style=\"display:block;width:100%;max-width:160px;height:auto;border:0;border-radius:6px;margin:0;\"></td></tr></table></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td bgcolor=\"#edf7f0\" style=\"padding:16px;background:#edf7f0;border-radius:6px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"center\" style=\"margin:0 auto;\"><tr><td style=\"background:#2a64e0;border-radius:6px;\"><a href=\"https://acme.com\" style=\"display:inline-block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;text-align:center;\">Centre</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:48px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" align=\"left\" style=\"margin:0;\"><tr><td style=\"background:#2a64e0;border-radius:6px;\"><a href=\"https://acme.com\" style=\"display:block;padding:11px 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;text-align:center;\">Full</a></td></tr></table><div style=\"clear:both;line-height:0;font-size:0;\">&nbsp;</div></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td bgcolor=\"#f4f4f6\" style=\"padding:16px;background:#f4f4f6;border-radius:6px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0;\"><tr><td style=\"padding:0;font-size:0;line-height:0;text-align:left;\"><!--[if mso]><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td width=\"250\" valign=\"top\" style=\"padding:0;\"><![endif]--><div style=\"display:inline-block;width:100%;max-width:250px;vertical-align:top;font-size:15px;line-height:24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"padding:0 16px 12px 0;\"><p style=\"margin:0 0 6px 0;font-weight:600;color:#0e0e11;\">One</p><p style=\"margin:0;\">a</p></td></tr></table></div><!--[if mso]></td><td width=\"250\" valign=\"top\" style=\"padding:0;\"><![endif]--><div style=\"display:inline-block;width:100%;max-width:250px;vertical-align:top;font-size:15px;line-height:24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"padding:0 16px 12px 0;\"><p style=\"margin:0 0 6px 0;font-weight:600;color:#0e0e11;\">Two</p><p style=\"margin:0;\">b</p></td></tr></table></div><!--[if mso]></td></tr></table><![endif]--></td></tr></table></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td style=\"padding:48px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0;\"><tr><td style=\"padding:0;font-size:0;line-height:0;text-align:left;\"><!--[if mso]><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td width=\"218\" valign=\"top\" style=\"padding:0;\"><![endif]--><div style=\"display:inline-block;width:100%;max-width:218px;vertical-align:top;font-size:15px;line-height:24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"padding:0 16px 12px 0;\"><p style=\"margin:0;\">x</p></td></tr></table></div><!--[if mso]></td><td width=\"218\" valign=\"top\" style=\"padding:0;\"><![endif]--><div style=\"display:inline-block;width:100%;max-width:218px;vertical-align:top;font-size:15px;line-height:24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"padding:0 16px 12px 0;\"><p style=\"margin:0;\">y</p></td></tr></table></div><!--[if mso]></td></tr></table><![endif]--></td></tr></table></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px 0;\"><tr><td bgcolor=\"#FDF0F0\" style=\"padding:12px;background:#FDF0F0;border-radius:6px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0;\"><tr><td align=\"center\" style=\"padding:0;font-size:14px;line-height:20px;\"><a href=\"https://x.com/acme\" style=\"color:#33343a;font-weight:600;text-decoration:underline;\">X</a></td></tr></table></td></tr></table>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0 24px 0;\"><tr><td style=\"border-top:1px solid #e4e4e7;font-size:0;line-height:0;\">&nbsp;</td></tr></table>\n<p style=\"margin:0 0 16px 0;\">Unboxed after</p>\n</td></tr>\n</table>\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;max-width:600px;\">\n<tr><td style=\"padding:16px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#6c6d77;text-align:center;\">\nYou are receiving this because you subscribed.<br><a href=\"{{unsubscribe_url}}\" style=\"color:#6c6d77;text-decoration:underline;\">Unsubscribe</a>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body>\n</html>\n",
+      "text": "Boxed heading\n\nSmall\n\nText in a yellow box\n\nFull: https://acme.com\n\nCentre: https://acme.com\n\nFull: https://acme.com\n\nOne\na\n\nTwo\nb\n\nx\n\ny\n\nX: https://x.com/acme\n\n---\n\nUnboxed after\n\nYou are receiving this because you subscribed.\nUnsubscribe: {{unsubscribe_url}}\n",
+      "images_without_alt": 2
+    },
+    {
       "name": "unicode",
       "blocks": [
         {

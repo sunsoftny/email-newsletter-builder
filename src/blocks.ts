@@ -5,10 +5,16 @@
 // equal to BLOCK_FIELDS), so a server in another language can check that it
 // accepts exactly the same blocks.
 
-export type HeadingBlock = { type: "heading"; text: string; level?: 1 | 2 };
-export type TextBlock = { type: "text"; text: string };
+/**
+ * Content blocks can sit in a box: a light `background` (#rrggbb, light enough
+ * for the email's dark text) and/or `padding` (0 to 48 px, 16 by default when
+ * there is a background).
+ */
+export type Box = { background?: string; padding?: number };
+export type HeadingBlock = { type: "heading"; text: string; level?: 1 | 2 } & Box;
+export type TextBlock = { type: "text"; text: string } & Box;
 /** `width` is 80 to 536 px (default 536, the full column); a narrower image is centred unless `align` is "left". */
-export type ImageBlock = { type: "image"; url: string; alt?: string; link?: string | null; width?: number; align?: "left" | "center" };
+export type ImageBlock = { type: "image"; url: string; alt?: string; link?: string | null; width?: number; align?: "left" | "center" } & Box;
 export type ButtonBlock = {
   type: "button";
   label: string;
@@ -16,9 +22,9 @@ export type ButtonBlock = {
   color?: string;
   align?: "left" | "center" | "full";
   radius?: number;
-};
+} & Box;
 export type Column = { heading?: string; text?: string };
-export type ColumnsBlock = { type: "columns"; columns: Column[] };
+export type ColumnsBlock = { type: "columns"; columns: Column[] } & Box;
 export const SOCIAL_NETWORKS = ["facebook", "instagram", "linkedin", "x", "youtube", "tiktok", "github", "website"] as const;
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
 export const SOCIAL_LABELS: Record<SocialNetwork, string> = {
@@ -33,7 +39,7 @@ export const SOCIAL_LABELS: Record<SocialNetwork, string> = {
 };
 export const MAX_SOCIAL_LINKS = 8;
 export type SocialLink = { network: SocialNetwork; url: string };
-export type SocialBlock = { type: "social"; links: SocialLink[]; align?: "left" | "center" };
+export type SocialBlock = { type: "social"; links: SocialLink[]; align?: "left" | "center" } & Box;
 export type DividerBlock = { type: "divider" };
 export type SpacerBlock = { type: "spacer"; height?: number };
 export type FooterBlock = { type: "footer"; text?: string; address?: string };
@@ -66,7 +72,27 @@ export const BLOCK_FIELDS: Record<BlockType, Record<string, boolean>> = {
   footer: { text: false, address: false },
 };
 
+/** The block types that can sit in a box (background and padding). */
+export const BOXABLE: BlockType[] = ["heading", "text", "image", "button", "columns", "social"];
+for (const type of BOXABLE) Object.assign(BLOCK_FIELDS[type], { background: false, padding: false });
+
 export const BLOCK_TYPES = Object.keys(BLOCK_FIELDS) as BlockType[];
+
+/** Background swatches offered in the editor: light tints that keep the text readable. */
+export const BOX_COLORS = [
+  { value: "#f4f4f6", name: "Grey" },
+  { value: "#eef3fd", name: "Blue" },
+  { value: "#edf7f0", name: "Green" },
+  { value: "#fdf6e3", name: "Yellow" },
+  { value: "#fdf0f0", name: "Pink" },
+];
+
+/** Light enough for the email's dark text: the same rule as button text colour. */
+export const isLightColor = (v: unknown): v is string => {
+  if (typeof v !== "string" || !/^#[0-9a-fA-F]{6}$/.test(v)) return false;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 160;
+};
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
   heading: "Heading",
@@ -216,6 +242,12 @@ const CHECKS: Record<BlockType, Record<string, (v: unknown) => string | null>> =
   spacer: { height: (v) => (isInt(v) && v >= 4 && v <= 120 ? null : "Must be a whole number from 4 to 120.") },
   footer: { text: (v) => checkText(v, 1000), address: (v) => checkText(v, 300) },
 };
+
+const BOX_CHECKS = {
+  background: (v: unknown) => (isLightColor(v) ? null : "Must be a light 6-digit hex colour, like #f4f4f6."),
+  padding: (v: unknown) => (isInt(v) && v >= 0 && v <= 48 ? null : "Must be a whole number from 0 to 48."),
+};
+for (const type of BOXABLE) Object.assign(CHECKS[type], BOX_CHECKS);
 
 /** The first problem with `value` as a list of blocks, or null if it is valid. */
 export function validateBlocks(value: unknown): BlockError | null {

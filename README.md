@@ -87,6 +87,8 @@ The HTML contains `{{unsubscribe_url}}` in its footer, plus any variables the au
 | `spacer` | `height` (4 to 120) |
 | `footer` | `text`, `address`. The unsubscribe link is always added; without a footer block a standard one is used |
 
+Headings, text, images, buttons, two columns and social links also take `background` (a light `#rrggbb`, so the dark text stays readable) and `padding` (0 to 48 px; 16 by default when there is a background). Either one puts the block in a box: images and columns fit the width inside the padding. `BOX_COLORS` lists the light tints the editor offers.
+
 A newsletter has at most 60 blocks. Line breaks in text are kept.
 
 ### Inline formatting

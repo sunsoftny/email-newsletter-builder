@@ -167,6 +167,31 @@ describe("NewsletterEditor", () => {
     expect(image()).not.toHaveProperty("align");
   });
 
+  it("puts a block in a box: background swatch, padding, and None to take it off", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("textbox", { name: "Text 2" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    expect(within(settings).queryByRole("slider", { name: /Padding/ })).not.toBeInTheDocument();
+    await user.click(within(settings).getByRole("button", { name: "Blue background" }));
+    expect(last()[1]).toEqual({ type: "text", text: "Hi {{first_name}}", background: "#eef3fd" });
+    fireEvent.change(within(settings).getByRole("slider", { name: /Padding/ }), { target: { value: "24" } });
+    expect(last()[1]).toMatchObject({ background: "#eef3fd", padding: 24 });
+    // A dark colour typed in is refused: the text would not be readable.
+    const hexField = within(settings).getByRole("textbox", { name: "Background hex" });
+    await user.clear(hexField);
+    await user.type(hexField, "#000000");
+    expect(within(settings).getByText("Choose a light colour, so the text stays readable.")).toBeInTheDocument();
+    expect(last()[1]).toMatchObject({ background: "#eef3fd" });
+    await user.click(within(settings).getByRole("button", { name: "No background" }));
+    expect(last()[1]).toEqual({ type: "text", text: "Hi {{first_name}}" });
+  });
+
+  it("offers no box for the footer", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("textbox", { name: "Footer text" }));
+    expect(within(screen.getByRole("complementary", { name: "Settings" })).queryByRole("button", { name: "No background" })).not.toBeInTheDocument();
+  });
+
   it("uploads an image through the callback and reports failures", async () => {
     const onUploadImage = vi.fn().mockResolvedValueOnce("https://cdn.example.com/a.png").mockRejectedValueOnce(new Error("too big"));
     const onError = vi.fn();
