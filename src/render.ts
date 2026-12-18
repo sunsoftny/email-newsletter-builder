@@ -10,9 +10,12 @@
 // against the same file.
 import {
   isHttpUrl,
+  isLightColor,
+  BOXABLE,
   SOCIAL_LABELS,
   SOCIAL_NETWORKS,
   type Block,
+  type Box,
   type ButtonBlock,
   type Column,
   type ColumnsBlock,
@@ -51,11 +54,19 @@ export function textColorFor(background: string): string {
   return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? "#0e0e11" : "#ffffff";
 }
 
-function heading(b: HeadingBlock) {
+// A block in a box (it has a background or padding) is drawn without its own
+// outer margin, and images and columns fit the width inside the padding.
+// `pad` is the box's padding, or null for a block that is not in a box.
+type Pad = number | null;
+const FULL_WIDTH = 536; // inside the card's 32px padding
+/** `boxed` outer margin, or the block's usual one. */
+const outer = (pad: Pad, usual: string) => (pad === null ? usual : "0");
+
+function heading(b: HeadingBlock, pad: Pad) {
   const level = b.level === 2 ? 2 : 1;
   const [size, line, top] = level === 1 ? [22, 30, 0] : [17, 24, 8];
   const tag = `h${level}`;
-  return `<${tag} style="margin:${top}px 0 12px 0;font-size:${size}px;line-height:${line}px;font-weight:600;color:#0e0e11;">${e(b.text)}</${tag}>`;
+  return `<${tag} style="margin:${outer(pad, `${top}px 0 12px 0`)};font-size:${size}px;line-height:${line}px;font-weight:600;color:#0e0e11;">${e(b.text)}</${tag}>`;
 }
 
 // Inline formatting in text blocks and column text: **bold**, *italic* and
@@ -99,16 +110,17 @@ function plainText(text: string | undefined) {
   );
 }
 
-function text(b: TextBlock) {
-  return `<p style="margin:0 0 16px 0;">${rich(b.text)}</p>`;
+function text(b: TextBlock, pad: Pad) {
+  return `<p style="margin:${outer(pad, "0 0 16px 0")};">${rich(b.text)}</p>`;
 }
 
-function image(b: ImageBlock) {
-  // Full width (536px) unless a narrower width is set; a narrower image is
-  // centred, or left-aligned, and shrinks with the screen like the rest.
-  const width = int(b.width, 80, 536, 536);
+function image(b: ImageBlock, pad: Pad) {
+  // Full width (536px, less any box padding) unless a narrower width is set; a
+  // narrower image is centred, or left-aligned, and shrinks with the screen.
+  const room = FULL_WIDTH - 2 * (pad ?? 0);
+  const width = Math.min(int(b.width, 80, 536, 536), room);
   const align = b.align === "left" ? "left" : "center";
-  const narrow = width !== 536;
+  const narrow = width !== room;
   const margin = narrow ? (align === "left" ? "margin:0;" : "margin:0 auto;") : "";
   let img =
     `<img src="${escapeHtml(link(b.url) ?? "")}" alt="${escapeHtml(b.alt ?? "")}" width="${width}" ` +
@@ -117,10 +129,10 @@ function image(b: ImageBlock) {
   // Only the image is clickable, not the space beside a narrow one.
   if (href) img = `<a href="${escapeHtml(href)}" style="display:${narrow ? "inline-block" : "block"};">${img}</a>`;
   const td = narrow ? `<td align="${align}" style="padding:0;">` : '<td style="padding:0;">';
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr>${td}${img}</td></tr></table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:${outer(pad, "0 0 16px 0")};"><tr>${td}${img}</td></tr></table>`;
 }
 
-function button(b: ButtonBlock) {
+function button(b: ButtonBlock, pad: Pad) {
   const color = hex(b.color, "#2a64e0");
   const align = b.align ?? "left";
   const radius = int(b.radius, 0, 24, 6);
@@ -131,9 +143,11 @@ function button(b: ButtonBlock) {
     `padding:11px 20px;font-family:${FONT};font-size:15px;font-weight:600;` +
     `color:${textColorFor(color)};text-decoration:none;text-align:center;">${e(b.label)}</a>`;
   const width = full ? ' width="100%"' : "";
+  const side = centre ? "auto" : "0";
+  const margin = pad === null ? `8px ${side} 20px ${side}` : centre ? "0 auto" : "0";
   return (
     `<table role="presentation" cellpadding="0" cellspacing="0"${width} ` +
-    `align="${centre ? "center" : "left"}" style="margin:8px ${centre ? "auto" : 0} 20px ${centre ? "auto" : 0};">` +
+    `align="${centre ? "center" : "left"}" style="margin:${margin};">` +
     `<tr><td style="background:${color};border-radius:${radius}px;">${anchor}</td></tr></table>` +
     '<div style="clear:both;line-height:0;font-size:0;">&nbsp;</div>'
   );
@@ -144,29 +158,29 @@ function button(b: ButtonBlock) {
 // card border), so the second wraps under the first when the screen is
 // narrower. Outlook for Windows ignores max-width, so it gets a fixed two-cell
 // table inside conditional comments.
-const MSO_OPEN =
-  '<!--[if mso]><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-  '<tr><td width="266" valign="top" style="padding:0;"><![endif]-->';
-const MSO_NEXT = '<!--[if mso]></td><td width="266" valign="top" style="padding:0;"><![endif]-->';
+const msoCell = (col: number) => `<td width="${col}" valign="top" style="padding:0;">`;
 const MSO_CLOSE = "<!--[if mso]></td></tr></table><![endif]-->";
 
-function column(c: Column) {
+function column(c: Column, col: number) {
   const content =
     (c.heading ? `<p style="margin:0 0 6px 0;font-weight:600;color:#0e0e11;">${e(c.heading)}</p>` : "") +
     (c.text ? `<p style="margin:0;">${rich(c.text)}</p>` : "");
   return (
-    '<div style="display:inline-block;width:100%;max-width:266px;vertical-align:top;font-size:15px;line-height:24px;">' +
+    `<div style="display:inline-block;width:100%;max-width:${col}px;vertical-align:top;font-size:15px;line-height:24px;">` +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
     `<tr><td style="padding:0 16px 12px 0;">${content}</td></tr></table></div>`
   );
 }
 
-function columns(b: ColumnsBlock) {
-  const [first, second] = [0, 1].map((i) => column((Array.isArray(b.columns) && b.columns[i]) || {}));
+function columns(b: ColumnsBlock, pad: Pad) {
+  const col = 266 - (pad ?? 0); // 266 fits two side by side in the card; a box takes its padding off each
+  const [first, second] = [0, 1].map((i) => column((Array.isArray(b.columns) && b.columns[i]) || {}, col));
+  const msoOpen = `<!--[if mso]><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${msoCell(col)}<![endif]-->`;
+  const msoNext = `<!--[if mso]></td>${msoCell(col)}<![endif]-->`;
   return (
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 4px 0;">' +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:${outer(pad, "0 0 4px 0")};">` +
     '<tr><td style="padding:0;font-size:0;line-height:0;text-align:left;">' +
-    `${MSO_OPEN}${first}${MSO_NEXT}${second}${MSO_CLOSE}</td></tr></table>`
+    `${msoOpen}${first}${msoNext}${second}${MSO_CLOSE}</td></tr></table>`
   );
 }
 
@@ -179,12 +193,12 @@ function socialLinks(b: SocialBlock) {
   });
 }
 
-function social(b: SocialBlock) {
+function social(b: SocialBlock, pad: Pad) {
   const align = b.align === "left" ? "left" : "center";
   const links = socialLinks(b)
     .map(({ label, href }) => `<a href="${escapeHtml(href)}" style="color:#33343a;font-weight:600;text-decoration:underline;">${label}</a>`)
     .join('<span style="color:#b8b9c2;">&nbsp;&middot;&nbsp;</span>');
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr><td align="${align}" style="padding:0;font-size:14px;line-height:20px;">${links}</td></tr></table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:${outer(pad, "0 0 16px 0")};"><tr><td align="${align}" style="padding:0;font-size:14px;line-height:20px;">${links}</td></tr></table>`;
 }
 
 function divider() {
@@ -196,20 +210,40 @@ function spacer(b: SpacerBlock) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="height:${h}px;font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
 }
 
+/** The block's box: its background (only a light one) and padding, or null when it has none. */
+function box(b: Block): { background: string | null; pad: number } | null {
+  if (!BOXABLE.includes(b.type)) return null;
+  const { background, padding } = b as Box;
+  const bg = isLightColor(background) ? background : null;
+  const pad = int(padding, 0, 48, -1);
+  if (!bg && pad < 0) return null;
+  return { background: bg, pad: pad < 0 ? 16 : pad };
+}
+
 function body(b: Block): string {
+  const boxed = box(b);
+  const inner = content(b, boxed ? boxed.pad : null);
+  if (!boxed) return inner;
+  const { background, pad } = boxed;
+  const bg = background ? ` bgcolor="${background}"` : "";
+  const style = `padding:${pad}px;` + (background ? `background:${background};border-radius:6px;` : "");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px 0;"><tr><td${bg} style="${style}">${inner}</td></tr></table>`;
+}
+
+function content(b: Block, pad: Pad): string {
   switch (b.type) {
     case "heading":
-      return heading(b);
+      return heading(b, pad);
     case "text":
-      return text(b);
+      return text(b, pad);
     case "image":
-      return image(b);
+      return image(b, pad);
     case "button":
-      return button(b);
+      return button(b, pad);
     case "columns":
-      return columns(b);
+      return columns(b, pad);
     case "social":
-      return social(b);
+      return social(b, pad);
     case "divider":
       return divider();
     case "spacer":

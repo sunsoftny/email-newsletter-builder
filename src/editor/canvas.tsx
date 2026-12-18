@@ -8,7 +8,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 
-import { BLOCK_LABELS, fillSample, SOCIAL_LABELS, type Block, type Column } from "../blocks";
+import { BLOCK_LABELS, BOXABLE, fillSample, isLightColor, SOCIAL_LABELS, type Block, type Box, type Column } from "../blocks";
 import { textColorFor } from "../render";
 import { blockId, CanvasDrop, useDropAt, type DragData } from "./dnd";
 import { useInsertable } from "./insert";
@@ -122,6 +122,18 @@ function BlockBody({ block, index, onChange, firstName }: { block: Block; index:
         </div>
       );
   }
+}
+
+/** The block's box (background and padding), as the email will show it. */
+function BoxPreview({ block, children }: { block: Block; children: ReactNode }) {
+  const { background, padding } = block as Box;
+  if (!BOXABLE.includes(block.type) || (background === undefined && padding === undefined)) return <>{children}</>;
+  const bg = isLightColor(background) ? background : undefined;
+  return (
+    <div className="enb-box" style={{ background: bg, padding: padding ?? 16, borderRadius: bg ? 6 : undefined }}>
+      {children}
+    </div>
+  );
 }
 
 /** One block on the canvas: selection outline, toolbar and a drag grip. The
@@ -239,7 +251,11 @@ export function Canvas({ blocks, selected, onSelect, onChange, onMove, onDelete,
     onSelect,
     onMove,
     onDelete,
-    children: <BlockBody block={b} index={i} onChange={(nb, m) => onChange(i, nb, m)} firstName={firstName} />,
+    children: (
+      <BoxPreview block={b}>
+        <BlockBody block={b} index={i} onChange={(nb, m) => onChange(i, nb, m)} firstName={firstName} />
+      </BoxPreview>
+    ),
   });
 
   return (

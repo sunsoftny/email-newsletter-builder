@@ -3,31 +3,43 @@
   "blocks": {
     "heading": {
       "text": true,
-      "level": false
+      "level": false,
+      "background": false,
+      "padding": false
     },
     "text": {
-      "text": true
+      "text": true,
+      "background": false,
+      "padding": false
     },
     "image": {
       "url": true,
       "alt": false,
       "link": false,
       "width": false,
-      "align": false
+      "align": false,
+      "background": false,
+      "padding": false
     },
     "button": {
       "label": true,
       "url": true,
       "color": false,
       "align": false,
-      "radius": false
+      "radius": false,
+      "background": false,
+      "padding": false
     },
     "columns": {
-      "columns": true
+      "columns": true,
+      "background": false,
+      "padding": false
     },
     "social": {
       "links": true,
-      "align": false
+      "align": false,
+      "background": false,
+      "padding": false
     },
     "divider": {},
     "spacer": {

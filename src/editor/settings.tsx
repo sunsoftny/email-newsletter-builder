@@ -1,17 +1,21 @@
 "use client";
 
 // Settings for the selected block.
-import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useState, type ReactElement, type ReactNode } from "react";
 
 import { Bold, Italic, Link, Plus, X } from "lucide-react";
 
 import {
+  BOX_COLORS,
+  BOXABLE,
   BUTTON_COLORS,
+  isLightColor,
   isHttpUrl,
   MAX_SOCIAL_LINKS,
   SOCIAL_LABELS,
   SOCIAL_NETWORKS,
   type Block,
+  type Box,
   type ImageBlock,
   type SocialBlock,
   type SocialNetwork,
@@ -233,9 +237,82 @@ export type BlockSettingsProps = {
   uploadHelp?: ReactNode;
 };
 
+/** Background and padding, for the blocks that can sit in a box. */
+function BoxSettings({ block, onChange }: { block: Block & Box; onChange: Change }) {
+  // What is typed in the hex field, until it is a usable colour.
+  const [draft, setDraft] = useState<string | null>(null);
+  // Another block selected, or a swatch chosen: show its colour again.
+  useEffect(() => setDraft(null), [block.background]);
+  const set = (patch: Box, merge?: string) => {
+    const next: Record<string, unknown> = { ...block, ...patch };
+    for (const key of ["background", "padding"] as const) if (next[key] === undefined) delete next[key];
+    onChange(next as Block, merge);
+  };
+  const shown = draft ?? block.background ?? "";
+  const dark = /^#[0-9a-fA-F]{6}$/.test(shown) && !isLightColor(shown);
+  const boxed = block.background !== undefined || block.padding !== undefined;
+  return (
+    <fieldset className="enb-fieldset">
+      <legend className="enb-legend">Box</legend>
+      <div className="enb-field">
+        <div className="enb-label">Background</div>
+        <div className="enb-swatches enb-swatches-wrap">
+          <button
+            type="button"
+            aria-label="No background"
+            aria-pressed={!boxed}
+            onClick={() => {
+              setDraft(null);
+              set({ background: undefined, padding: undefined });
+            }}
+            className="enb-swatch enb-swatch-none"
+          />
+          {BOX_COLORS.map((c) => (
+            <button
+              key={c.value}
+              type="button"
+              aria-label={`${c.name} background`}
+              aria-pressed={block.background === c.value}
+              onClick={() => {
+                setDraft(null);
+                set({ background: c.value });
+              }}
+              style={{ background: c.value }}
+              className="enb-swatch enb-swatch-light"
+            />
+          ))}
+          <input
+            aria-label="Background hex"
+            value={shown}
+            placeholder="#f4f4f6"
+            onChange={(e) => {
+              const v = e.target.value;
+              if (!/^#?[0-9a-fA-F]{0,6}$/.test(v)) return;
+              setDraft(v);
+              if (isLightColor(v)) set({ background: v }, "s-box-bg");
+            }}
+            className="enb-input enb-mono"
+          />
+        </div>
+        {dark && <p className="enb-error">Choose a light colour, so the text stays readable.</p>}
+      </div>
+      {boxed && (
+        <Field label={`Padding · ${block.padding ?? 16}px`}>
+          <input type="range" min={0} max={48} step={4} value={block.padding ?? 16} onChange={(e) => set({ padding: Number(e.target.value) }, "s-box-pad")} className="enb-range" />
+        </Field>
+      )}
+    </fieldset>
+  );
+}
+
 /** The settings form for one block. */
 export function BlockSettings(props: BlockSettingsProps) {
-  return <div className="enb-settings">{settingsFor(props)}</div>;
+  return (
+    <div className="enb-settings">
+      {settingsFor(props)}
+      {BOXABLE.includes(props.block.type) && <BoxSettings block={props.block} onChange={props.onChange} />}
+    </div>
+  );
 }
 
 function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: BlockSettingsProps) {

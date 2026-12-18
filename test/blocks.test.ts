@@ -18,6 +18,11 @@ describe("validateBlocks", () => {
     expect(error([{ type: "columns", columns: [{ text: "a" }] }])).toMatchObject({ field: "columns", message: "Must be exactly 2 columns." });
     expect(error([{ type: "columns", columns: [{ x: 1 }, {}] }])).toMatchObject({ message: "Each column has only 'heading' and 'text'." });
     expect(error([{ type: "heading", text: "x", level: 3 }])).toMatchObject({ field: "level" });
+    expect(error([{ type: "text", text: "x", background: "#eef3fd", padding: 24 }])).toBeNull();
+    expect(error([{ type: "text", text: "x", background: "#0e0e11" }])).toMatchObject({ field: "background", message: "Must be a light 6-digit hex colour, like #f4f4f6." });
+    expect(error([{ type: "text", text: "x", padding: 49 }])).toMatchObject({ field: "padding", message: "Must be a whole number from 0 to 48." });
+    expect(error([{ type: "divider", background: "#f4f4f6" }])).toMatchObject({ field: "background", message: "Unknown field for this block type." });
+    expect(error([{ type: "footer", padding: 8 }])).toMatchObject({ field: "padding" });
     expect(error([{ type: "image", url: "https://a.io/x.png", width: 160, align: "left" }])).toBeNull();
     expect(error([{ type: "image", url: "https://a.io/x.png", width: 79 }])).toMatchObject({ field: "width", message: "Must be a whole number from 80 to 536." });
     expect(error([{ type: "image", url: "https://a.io/x.png", width: 537 }])).toMatchObject({ field: "width" });

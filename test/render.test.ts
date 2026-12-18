@@ -143,6 +143,20 @@ describe("renderHtml without validation first", () => {
     expect(out).not.toContain("right");
   });
 
+  it("keeps box backgrounds light and padding in range", () => {
+    const out = renderHtml([
+      { type: "text", text: "dark", background: "#000000" },
+      { type: "text", text: "bad", background: "red;x:y" },
+      { type: "text", text: "big", padding: 999 },
+      { type: "divider", background: "#f4f4f6" },
+    ] as unknown as Block[]);
+    expect(out).not.toContain("#000000");
+    expect(out).not.toContain("red;");
+    expect(out).not.toContain("999");
+    expect(out).toContain('<p style="margin:0 0 16px 0;">dark</p>');
+    expect(out).not.toMatch(/bgcolor/);
+  });
+
   it("drops links that are not http(s)", () => {
     const out = renderHtml([
       { type: "button", label: "Go", url: "javascript:alert(1)" },

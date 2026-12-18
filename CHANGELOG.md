@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0
+
+- **Block background and padding.** Headings, text, images, buttons, two columns and social links take an optional `background` and `padding` (0 to 48 px, 16 by default with a background), which put the block in a box with rounded corners. Backgrounds must be light (the same rule as button text colour), so the email's dark text stays readable. Images and columns in a box fit the width inside its padding, for Outlook too, so two columns still sit side by side. The editor has a Box section: five light swatches, a hex field that refuses dark colours, a padding slider and "No background". Blocks without these fields render exactly as before.
+
 ## 2.4.0
 
 - **Starting layouts.** `LAYOUTS` has six newsletters to begin from: Blank, Simple (the same as `STARTER`), Product update, Monthly digest, Announcement and Event invitation. `LayoutPicker` shows them as a grid with a sketch of each and returns a copy of the one picked. The playground has a Layouts tab.
