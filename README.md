@@ -2,7 +2,7 @@
 
 A block-based newsletter editor for React, and a renderer that turns the blocks into email HTML that works in Gmail, Outlook and Apple Mail.
 
-- **Blocks, not free-form HTML.** A newsletter is a list of blocks (heading, text, image, button, two columns, social links, divider, spacer, footer), stored as plain JSON.
+- **Blocks, not free-form HTML.** A newsletter is a list of blocks (heading, text, image, button, two columns, list, quote, video, menu, social links, divider, spacer, footer), stored as plain JSON.
 - **Email-safe output.** `renderHtml` builds a 600px table layout with inline styles only: no scripts, no `<style>`, no classes. Every piece of text is escaped. Two-column blocks stack on phones without media queries.
 - **Drag and drop, keyboard and undo.** Drag blocks from the palette or reorder them by their grip. Arrow keys, Alt+arrows, Delete and Ctrl/Cmd+Z work too, and Ctrl/Cmd + B, I and K format text.
 - **Personalisation.** `{{first_name}}`, `{{email}}` and other variables pass through the renderer untouched, for your sending service to fill in per contact.
@@ -77,23 +77,27 @@ The HTML contains `{{unsubscribe_url}}` in its footer, plus any variables the au
 
 | Type | Fields |
 |---|---|
-| `heading` | `text` (required, up to 200 characters), `level` (1 or 2) |
-| `text` | `text` (required, up to 5,000), with inline formatting (below) |
+| `heading` | `text` (required, up to 200 characters), `level` (1 or 2), `align` (`left`, the default, `center` or `right`) |
+| `text` | `text` (required, up to 5,000), with inline formatting (below); `align` as for headings |
 | `image` | `url` (required, http or https), `alt`, `link` (URL or `null`), `width` (80 to 536 px; 536, the full column, by default), `align` (`left` or `center`, the default; for narrower images) |
 | `button` | `label` (required, up to 100), `url` (required), `color` (`#rrggbb`), `align` (`left`, `center` or `full`), `radius` (0 to 24) |
 | `columns` | `columns`: exactly two `{ heading?, text? }`; `text` takes inline formatting. Side by side on desktop, stacked on phones |
 | `social` | `links`: 1 to 8 `{ network, url }`, where `network` is `facebook`, `instagram`, `linkedin`, `x`, `youtube`, `tiktok`, `github` or `website`; `align` (`left` or `center`, the default). Rendered as a row of named links |
+| `list` | `items`: 1 to 20 strings (up to 500 each, with inline formatting); `style` (`bullet`, the default, or `number`) |
+| `quote` | `text` (required, up to 2,000, with inline formatting), `cite` (up to 200), shown as "— cite" under it |
+| `video` | `url` (required); `thumbnail` (an image URL; may be left out for YouTube links, whose own thumbnail is used); `alt` (up to 300, "Play the video" by default). Email can't play video, so the thumbnail links to it with "Watch the video" underneath |
+| `menu` | `links`: 1 to 8 `{ label, url }` (label 1 to 40 characters); `align` (`left` or `center`, the default). A row of links, such as a header menu |
 | `divider` | none |
 | `spacer` | `height` (4 to 120) |
 | `footer` | `text`, `address`. The unsubscribe link is always added; without a footer block a standard one is used |
 
-Headings, text, images, buttons, two columns and social links also take `background` (a light `#rrggbb`, so the dark text stays readable) and `padding` (0 to 48 px; 16 by default when there is a background). Either one puts the block in a box: images and columns fit the width inside the padding. `BOX_COLORS` lists the light tints the editor offers.
+Headings, text, images, buttons, two columns, lists, quotes, videos, menus and social links also take `background` (a light `#rrggbb`, so the dark text stays readable) and `padding` (0 to 48 px; 16 by default when there is a background). Either one puts the block in a box: images and columns fit the width inside the padding. `BOX_COLORS` lists the light tints the editor offers.
 
 A newsletter has at most 60 blocks. Line breaks in text are kept.
 
 ### Inline formatting
 
-Text blocks and column text take `**bold**`, `*italic*` and `[label](https://link)`. Bold and italic can hold a link; nothing else nests. Markup that is not well formed is shown as typed: a marker next to a space (`5 * 3`), across a line break, or a link that is not http(s). Headings, button labels and the footer stay plain. In the plain-text version the markers are dropped and links are written as `label (https://link)`.
+Text blocks, column text, list items and quotes take `**bold**`, `*italic*` and `[label](https://link)`. Bold and italic can hold a link; nothing else nests. Markup that is not well formed is shown as typed: a marker next to a space (`5 * 3`), across a line break, or a link that is not http(s). Headings, button labels and the footer stay plain. In the plain-text version the markers are dropped and links are written as `label (https://link)`.
 
 In the editor, select text and use the Bold, Italic and Link buttons, or Ctrl/Cmd + B, I and K. A link selects its `https://` so you can paste the address over it.
 
@@ -148,6 +152,22 @@ function MyEditor({ initial, onChange }) {
 // Wrap it once so the variable buttons know where to insert:
 <InsertProvider><MyEditor initial={blocks} onChange={setBlocks} /></InsertProvider>
 ```
+
+`editor.duplicateBlock(i)` copies a block (the Canvas shows a Duplicate button when given `onDuplicate`, and Ctrl/Cmd + D does it from the keyboard); `editor.insertBlocks(blocks)` inserts several at once.
+
+### Saved sections
+
+Let people keep blocks for reuse (a header, a sign-off). You store them; the editor lists, inserts and saves:
+
+```tsx
+<NewsletterEditor
+  savedSections={sections}                        // { id, name, blocks }[]
+  onSaveSection={async (name, blocks) => setSections(await api.saveSection(name, blocks))}
+  onDeleteSection={async (section) => setSections(await api.deleteSection(section.id))}
+/>
+```
+
+"Save as section" appears under the selected block's settings. Inserting a section adds copies of its blocks after the selection (a footer in it is skipped). In your own layout, use `SavedSections` and `SaveSection` with `editor.insertBlocks`.
 
 `useInsertable(onChange)` makes your own inputs (a subject line, say) targets for the variable buttons too.
 

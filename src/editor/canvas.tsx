@@ -5,10 +5,10 @@
 // output comes from renderHtml.
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, GripVertical, Play, X } from "lucide-react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 
-import { BLOCK_LABELS, BOXABLE, fillSample, isLightColor, SOCIAL_LABELS, type Block, type Box, type Column } from "../blocks";
+import { BLOCK_LABELS, BOXABLE, fillSample, isHttpUrl, isLightColor, SOCIAL_LABELS, youtubeThumbnail, type Block, type Box, type Column } from "../blocks";
 import { textColorFor } from "../render";
 import { blockId, CanvasDrop, useDropAt, type DragData } from "./dnd";
 import { useInsertable } from "./insert";
@@ -52,11 +52,82 @@ function BlockBody({ block, index, onChange, firstName }: { block: Block; index:
           mergeKey={key}
           value={block.text}
           onChange={(text) => onChange({ ...block, text }, key)}
-          style={{ fontSize: block.level === 1 ? 22 : 17, lineHeight: block.level === 1 ? "30px" : "24px", fontWeight: 600, color: "#0e0e11" }}
+          style={{ fontSize: block.level === 1 ? 22 : 17, lineHeight: block.level === 1 ? "30px" : "24px", fontWeight: 600, color: "#0e0e11", textAlign: block.align ?? "left" }}
         />
       );
     case "text":
-      return <InlineText label={`Text ${index + 1}`} mergeKey={key} format value={block.text} onChange={(text) => onChange({ ...block, text }, key)} style={BODY_TEXT} />;
+      return (
+        <InlineText
+          label={`Text ${index + 1}`}
+          mergeKey={key}
+          format
+          value={block.text}
+          onChange={(text) => onChange({ ...block, text }, key)}
+          style={{ ...BODY_TEXT, textAlign: block.align ?? "left" }}
+        />
+      );
+    case "quote":
+      return (
+        <div className="enb-quote">
+          <InlineText
+            label={`Quote ${index + 1}`}
+            mergeKey={key}
+            format
+            value={block.text}
+            onChange={(text) => onChange({ ...block, text }, key)}
+            style={{ fontSize: 17, lineHeight: "26px", fontStyle: "italic", color: "#0e0e11" }}
+          />
+          {block.cite && <div className="enb-quote-cite">— {block.cite}</div>}
+        </div>
+      );
+    case "list": {
+      const Tag = block.style === "number" ? "ol" : "ul";
+      return (
+        <Tag className="enb-list" style={BODY_TEXT}>
+          {block.items.map((item, i) => (
+            <li key={i}>
+              <InlineText
+                label={`List ${index + 1} item ${i + 1}`}
+                mergeKey={`${key}-${i}`}
+                format
+                value={item}
+                onChange={(v) => onChange({ ...block, items: block.items.map((x, j) => (j === i ? v : x)) }, `${key}-${i}`)}
+                style={BODY_TEXT}
+              />
+            </li>
+          ))}
+        </Tag>
+      );
+    }
+    case "video": {
+      const thumb = isHttpUrl(block.thumbnail ?? "") ? block.thumbnail : youtubeThumbnail(block.url);
+      return (
+        <div className="enb-video">
+          {thumb ? (
+            <div className="enb-video-thumb">
+              <img src={thumb} alt={block.alt || "Play the video"} className="enb-image" />
+              <span className="enb-video-play" aria-hidden>
+                <Play />
+              </span>
+            </div>
+          ) : (
+            <div className="enb-image-empty">Video · paste a YouTube link, or a link and a thumbnail, in the panel</div>
+          )}
+          <div className="enb-video-link">&#9654;&nbsp;Watch the video</div>
+        </div>
+      );
+    }
+    case "menu":
+      return (
+        <div className="enb-menu" style={{ textAlign: block.align === "left" ? "left" : "center" }}>
+          {block.links.map((l, i) => (
+            <span key={i}>
+              {i > 0 && <span className="enb-menu-sep">&nbsp;&nbsp;|&nbsp;&nbsp;</span>}
+              <span className="enb-menu-link">{l.label || "Link"}</span>
+            </span>
+          ))}
+        </div>
+      );
     case "image":
       return block.url ? (
         <img
@@ -138,7 +209,7 @@ function BoxPreview({ block, children }: { block: Block; children: ReactNode }) 
 
 /** One block on the canvas: selection outline, toolbar and a drag grip. The
  * footer is pinned: it stays last, so it neither drags nor takes drops. */
-function CanvasBlock({ block, index: i, last, selected, pinned, onSelect, onMove, onDelete, children }: {
+function CanvasBlock({ block, index: i, last, selected, pinned, onSelect, onMove, onDelete, onDuplicate, children }: {
   block: Block;
   index: number;
   last: boolean;
@@ -147,6 +218,7 @@ function CanvasBlock({ block, index: i, last, selected, pinned, onSelect, onMove
   onSelect: (i: number) => void;
   onMove: (i: number, by: -1 | 1) => void;
   onDelete: (i: number) => void;
+  onDuplicate?: (i: number) => void;
   children: ReactNode;
 }) {
   const dropAt = useDropAt();
@@ -205,6 +277,20 @@ function CanvasBlock({ block, index: i, last, selected, pinned, onSelect, onMove
                 <Icon aria-hidden />
               </button>
             ))}
+            {onDuplicate && !pinned && (
+              <button
+                type="button"
+                aria-label="Duplicate block"
+                title="Duplicate (Ctrl or ⌘ + D)"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDuplicate(i);
+                }}
+                className="enb-tool"
+              >
+                <Copy aria-hidden />
+              </button>
+            )}
             <button
               type="button"
               aria-label="Delete block"
@@ -232,6 +318,8 @@ export type CanvasProps = {
   onChange: (i: number, block: Block, merge?: string) => void;
   onMove: (i: number, by: -1 | 1) => void;
   onDelete: (i: number) => void;
+  /** Shows a Duplicate button on the selected block. */
+  onDuplicate?: (i: number) => void;
   onKeyDown: (e: KeyboardEvent) => void;
   /** Shown in place of {{first_name}} in button labels. */
   firstName: string;
@@ -240,7 +328,7 @@ export type CanvasProps = {
 };
 
 /** The email, editable. Must be inside BuilderDnd. */
-export function Canvas({ blocks, selected, onSelect, onChange, onMove, onDelete, onKeyDown, firstName, addBlock }: CanvasProps) {
+export function Canvas({ blocks, selected, onSelect, onChange, onMove, onDelete, onDuplicate, onKeyDown, firstName, addBlock }: CanvasProps) {
   const body = blocks.map((b, i) => [b, i] as const).filter(([b]) => b.type !== "footer");
   const footer = blocks.map((b, i) => [b, i] as const).find(([b]) => b.type === "footer");
   const frame = (b: Block, i: number) => ({
@@ -251,6 +339,7 @@ export function Canvas({ blocks, selected, onSelect, onChange, onMove, onDelete,
     onSelect,
     onMove,
     onDelete,
+    onDuplicate,
     children: (
       <BoxPreview block={b}>
         <BlockBody block={b} index={i} onChange={(nb, m) => onChange(i, nb, m)} firstName={firstName} />

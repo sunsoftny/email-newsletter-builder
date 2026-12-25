@@ -3,7 +3,7 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import "../src/styles.css";
-import { LayoutPicker, NewsletterEditor, renderHtml, renderText, STARTER, type Block } from "../src";
+import { LayoutPicker, NewsletterEditor, renderHtml, renderText, STARTER, type Block, type SavedSection } from "../src";
 
 const views = ["Layouts", "Editor", "HTML preview", "HTML source", "Text", "JSON"] as const;
 
@@ -12,6 +12,8 @@ function Playground() {
   const [view, setView] = useState<(typeof views)[number]>("Editor");
   // The editor reads its blocks once, so a new layout remounts it (and starts a fresh history).
   const [started, setStarted] = useState(0);
+  // Kept in memory here; a real app stores them.
+  const [sections, setSections] = useState<SavedSection[]>([]);
   return (
     <div className="playground">
       <header>
@@ -39,6 +41,9 @@ function Playground() {
           key={started}
           defaultValue={blocks}
           onChange={setBlocks}
+          savedSections={sections}
+          onSaveSection={(name, saved) => setSections((s) => [...s, { id: String(Date.now()), name, blocks: saved }])}
+          onDeleteSection={(section) => setSections((s) => s.filter((x) => x.id !== section.id))}
           // Images are read as data URLs here, so they show in the editor but not in the HTML
           // (the renderer keeps only http and https links). A real app uploads them and returns a public URL.
           onUploadImage={(file) =>

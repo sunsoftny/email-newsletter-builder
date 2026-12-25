@@ -8,6 +8,7 @@ import { Canvas } from "./canvas";
 import { BuilderDnd } from "./dnd";
 import { InsertProvider } from "./insert";
 import { Palette, Variables } from "./palette";
+import { SavedSections, SaveSection, type SavedSection } from "./sections";
 import { BlockSettings, type UploadImage } from "./settings";
 import { useBlockEditor, type Notify } from "./use-block-editor";
 
@@ -26,6 +27,12 @@ export type NewsletterEditorProps = {
   variables?: string[];
   /** Shown in place of {{first_name}} in button labels. */
   sampleFirstName?: string;
+  /** Sections saved for reuse, listed under the blocks. Shown when given (even if empty). */
+  savedSections?: SavedSection[];
+  /** Enables "Save as section" on the selected block; store the section, then pass it back in savedSections. */
+  onSaveSection?: (name: string, blocks: Block[]) => void | Promise<void>;
+  /** Enables deleting saved sections. */
+  onDeleteSection?: (section: SavedSection) => void | Promise<void>;
   /** Extra content at the top of the left panel (e.g. subject and sender fields). */
   sidebar?: ReactNode;
   className?: string;
@@ -44,7 +51,20 @@ export function NewsletterEditor(props: NewsletterEditorProps) {
   );
 }
 
-function Editor({ defaultValue = STARTER, onChange, onUploadImage, notify, onError, variables = VARIABLES, sampleFirstName = "Jane", sidebar, className }: NewsletterEditorProps) {
+function Editor({
+  defaultValue = STARTER,
+  onChange,
+  onUploadImage,
+  notify,
+  onError,
+  variables = VARIABLES,
+  sampleFirstName = "Jane",
+  savedSections,
+  onSaveSection,
+  onDeleteSection,
+  sidebar,
+  className,
+}: NewsletterEditorProps) {
   const [message, setMessage] = useState<{ text: string; tone?: "info" | "danger" } | null>(null);
   const editor = useBlockEditor({ initial: defaultValue, onChange, notify: notify ?? ((text, tone) => setMessage({ text, tone })) });
   const { blocks, selected, selectedBlock } = editor;
@@ -55,6 +75,12 @@ function Editor({ defaultValue = STARTER, onChange, onUploadImage, notify, onErr
           {sidebar}
           <h2 className="enb-panel-title">Blocks</h2>
           <Palette onInsert={(type) => editor.insertBlock(type)} />
+          {savedSections && (
+            <>
+              <h2 className="enb-panel-title">Saved sections</h2>
+              <SavedSections sections={savedSections} onInsert={(s) => editor.insertBlocks(s.blocks)} onDelete={onDeleteSection} />
+            </>
+          )}
           <h2 className="enb-panel-title">Personalise</h2>
           <Variables variables={variables} />
         </aside>
@@ -75,6 +101,7 @@ function Editor({ defaultValue = STARTER, onChange, onUploadImage, notify, onErr
             onChange={editor.updateBlock}
             onMove={editor.moveBlock}
             onDelete={editor.deleteBlock}
+            onDuplicate={editor.duplicateBlock}
             onKeyDown={editor.onCanvasKey}
             firstName={sampleFirstName}
             addBlock={
@@ -94,9 +121,10 @@ function Editor({ defaultValue = STARTER, onChange, onUploadImage, notify, onErr
                 onUploadImage={onUploadImage}
                 onError={onError}
               />
+              {onSaveSection && selectedBlock.type !== "footer" && <SaveSection key={selected} blocks={[selectedBlock]} onSave={onSaveSection} />}
             </>
           ) : (
-            <p className="enb-note">Select a block to change its settings. Arrow keys move between blocks, Alt+arrows reorder, Delete removes.</p>
+            <p className="enb-note">Select a block to change its settings. Arrow keys move between blocks, Alt+arrows reorder, Ctrl/Cmd+D duplicates, Delete removes.</p>
           )}
         </aside>
       </div>

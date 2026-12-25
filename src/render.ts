@@ -11,6 +11,7 @@
 import {
   isHttpUrl,
   isLightColor,
+  youtubeThumbnail,
   BOXABLE,
   SOCIAL_LABELS,
   SOCIAL_NETWORKS,
@@ -22,7 +23,11 @@ import {
   type FooterBlock,
   type HeadingBlock,
   type ImageBlock,
+  type ListBlock,
+  type MenuBlock,
+  type QuoteBlock,
   type SocialBlock,
+  type VideoBlock,
   type SpacerBlock,
   type TextBlock,
 } from "./blocks";
@@ -62,11 +67,14 @@ const FULL_WIDTH = 536; // inside the card's 32px padding
 /** `boxed` outer margin, or the block's usual one. */
 const outer = (pad: Pad, usual: string) => (pad === null ? usual : "0");
 
+/** The text-align style for a heading or text block; nothing for the default, left. */
+const alignStyle = (b: HeadingBlock | TextBlock) => (b.align === "center" || b.align === "right" ? `text-align:${b.align};` : "");
+
 function heading(b: HeadingBlock, pad: Pad) {
   const level = b.level === 2 ? 2 : 1;
   const [size, line, top] = level === 1 ? [22, 30, 0] : [17, 24, 8];
   const tag = `h${level}`;
-  return `<${tag} style="margin:${outer(pad, `${top}px 0 12px 0`)};font-size:${size}px;line-height:${line}px;font-weight:600;color:#0e0e11;">${e(b.text)}</${tag}>`;
+  return `<${tag} style="margin:${outer(pad, `${top}px 0 12px 0`)};font-size:${size}px;line-height:${line}px;font-weight:600;color:#0e0e11;${alignStyle(b)}">${e(b.text)}</${tag}>`;
 }
 
 // Inline formatting in text blocks and column text: **bold**, *italic* and
@@ -111,7 +119,7 @@ function plainText(text: string | undefined) {
 }
 
 function text(b: TextBlock, pad: Pad) {
-  return `<p style="margin:${outer(pad, "0 0 16px 0")};">${rich(b.text)}</p>`;
+  return `<p style="margin:${outer(pad, "0 0 16px 0")};${alignStyle(b)}">${rich(b.text)}</p>`;
 }
 
 function image(b: ImageBlock, pad: Pad) {
@@ -201,6 +209,56 @@ function social(b: SocialBlock, pad: Pad) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:${outer(pad, "0 0 16px 0")};"><tr><td align="${align}" style="padding:0;font-size:14px;line-height:20px;">${links}</td></tr></table>`;
 }
 
+function quote(b: QuoteBlock, pad: Pad) {
+  const cite = b.cite ? `<p style="margin:8px 0 0 0;font-size:13px;line-height:20px;color:#6c6d77;">&mdash; ${e(b.cite)}</p>` : "";
+  return (
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:${outer(pad, "0 0 16px 0")};">` +
+    '<tr><td style="padding:4px 0 4px 16px;border-left:3px solid #d4d4d8;">' +
+    `<p style="margin:0;font-size:17px;line-height:26px;font-style:italic;color:#0e0e11;">${rich(b.text)}</p>${cite}</td></tr></table>`
+  );
+}
+
+const listItems = (b: ListBlock) => (Array.isArray(b.items) ? b.items.filter((i): i is string => typeof i === "string") : []);
+
+function list(b: ListBlock, pad: Pad) {
+  const tag = b.style === "number" ? "ol" : "ul";
+  const items = listItems(b).map((item) => `<li style="margin:0 0 6px 0;">${rich(item)}</li>`).join("");
+  return `<${tag} style="margin:${outer(pad, "0 0 16px 0")};padding:0 0 0 24px;">${items}</${tag}>`;
+}
+
+function video(b: VideoBlock, pad: Pad) {
+  // The thumbnail, full width, links to the video; a text link under it says what it is.
+  const room = FULL_WIDTH - 2 * (pad ?? 0);
+  const url = escapeHtml(link(b.url) ?? "#");
+  const thumb = escapeHtml(link(b.thumbnail) ?? youtubeThumbnail(b.url) ?? "");
+  const alt = escapeHtml(b.alt || "Play the video");
+  return (
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:${outer(pad, "0 0 16px 0")};">` +
+    `<tr><td style="padding:0;"><a href="${url}" style="display:block;">` +
+    `<img src="${thumb}" alt="${alt}" width="${room}" ` +
+    `style="display:block;width:100%;max-width:${room}px;height:auto;border:0;border-radius:6px;"></a></td></tr>` +
+    '<tr><td align="center" style="padding:8px 0 0 0;font-size:14px;line-height:20px;">' +
+    `<a href="${url}" style="color:#2a64e0;font-weight:600;text-decoration:underline;">&#9654;&nbsp;Watch the video</a></td></tr></table>`
+  );
+}
+
+/** The links that can be shown: a label and an http(s) URL. */
+function menuLinks(b: MenuBlock) {
+  if (!Array.isArray(b.links)) return [];
+  return b.links.flatMap((l) => {
+    const href = link(l?.url);
+    return href && typeof l.label === "string" && l.label.trim() ? [{ label: l.label, href }] : [];
+  });
+}
+
+function menu(b: MenuBlock, pad: Pad) {
+  const align = b.align === "left" ? "left" : "center";
+  const links = menuLinks(b)
+    .map(({ label, href }) => `<a href="${escapeHtml(href)}" style="color:#33343a;font-weight:600;text-decoration:none;">${e(label)}</a>`)
+    .join('<span style="color:#b8b9c2;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:${outer(pad, "0 0 16px 0")};"><tr><td align="${align}" style="padding:0;font-size:14px;line-height:20px;">${links}</td></tr></table>`;
+}
+
 function divider() {
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px 0;"><tr><td style="border-top:1px solid #e4e4e7;font-size:0;line-height:0;">&nbsp;</td></tr></table>';
 }
@@ -244,6 +302,14 @@ function content(b: Block, pad: Pad): string {
       return columns(b, pad);
     case "social":
       return social(b, pad);
+    case "quote":
+      return quote(b, pad);
+    case "list":
+      return list(b, pad);
+    case "video":
+      return video(b, pad);
+    case "menu":
+      return menu(b, pad);
     case "divider":
       return divider();
     case "spacer":
@@ -327,6 +393,20 @@ export function renderText(blocks: Block[]): string {
         break;
       case "social":
         parts.push(socialLinks(b).map(({ label, href }) => `${label}: ${href}`).join("\n"));
+        break;
+      case "quote":
+        parts.push(`"${plainText(b.text)}"` + (b.cite ? `\n— ${b.cite}` : ""));
+        break;
+      case "list":
+        parts.push(listItems(b).map((item, i) => `${b.style === "number" ? `${i + 1}.` : "-"} ${plainText(item)}`).join("\n"));
+        break;
+      case "video": {
+        const href = link(b.url);
+        if (href) parts.push(`${b.alt || "Watch the video"}: ${href}`);
+        break;
+      }
+      case "menu":
+        parts.push(menuLinks(b).map(({ label, href }) => `${label}: ${href}`).join("\n"));
         break;
       case "divider":
         parts.push("---");

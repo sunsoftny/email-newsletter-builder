@@ -27,7 +27,7 @@ const focusBlock = (i: number) =>
  * The editing state of a newsletter: the blocks, the selection, undo and
  * redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y anywhere on the page), and
  * the canvas keyboard: arrows move the selection, Alt+arrows reorder, Delete
- * removes, Enter edits, Escape deselects.
+ * removes, Ctrl/Cmd+D duplicates, Enter edits, Escape deselects.
  */
 export function useBlockEditor({ initial, onChange, notify }: BlockEditorOptions) {
   const history = useHistory<Block[]>(initial);
@@ -84,6 +84,28 @@ export function useBlockEditor({ initial, onChange, notify }: BlockEditorOptions
     setSelected(index);
   };
 
+  /** Insert several blocks (e.g. a saved section) after the selection, above the footer. Footers in them are skipped. */
+  const insertBlocks = (items: Block[], at?: number) => {
+    const fresh = items.filter((b) => b.type !== "footer").map((b) => JSON.parse(JSON.stringify(b)) as Block);
+    if (fresh.length === 0) return;
+    if (blocks.length + fresh.length > MAX_BLOCKS) return notifyRef.current?.(`A newsletter can have at most ${MAX_BLOCKS} blocks.`, "danger");
+    const footer = blocks.findIndex((b) => b.type === "footer");
+    const bodyEnd = footer === -1 ? blocks.length : footer;
+    const index = Math.min(at ?? (selected != null ? selected + 1 : bodyEnd), bodyEnd);
+    change((prev) => [...prev.slice(0, index), ...fresh, ...prev.slice(index)]);
+    setSelected(index);
+  };
+
+  /** Copy a block to just below itself. The footer can't be copied: there is only one. */
+  const duplicateBlock = (i: number) => {
+    const block = blocks[i];
+    if (!block || block.type === "footer") return;
+    if (blocks.length >= MAX_BLOCKS) return notifyRef.current?.(`A newsletter can have at most ${MAX_BLOCKS} blocks.`, "danger");
+    change((prev) => [...prev.slice(0, i + 1), JSON.parse(JSON.stringify(prev[i])) as Block, ...prev.slice(i + 1)]);
+    setSelected(i + 1);
+    focusBlock(i + 1);
+  };
+
   const updateBlock = (i: number, block: Block, merge?: string) => change((prev) => prev.map((x, j) => (j === i ? block : x)), merge);
 
   const moveBlock = (i: number, by: -1 | 1) => {
@@ -131,7 +153,11 @@ export function useBlockEditor({ initial, onChange, notify }: BlockEditorOptions
 
   const onCanvasKey = (e: KeyboardEvent) => {
     if (isTyping(e.target) || selected == null) return;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d") {
+      // Instead of the browser's bookmark shortcut.
+      e.preventDefault();
+      duplicateBlock(selected);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const by = e.key === "ArrowDown" ? 1 : -1;
       if (e.altKey) return moveBlock(selected, by);
@@ -155,6 +181,8 @@ export function useBlockEditor({ initial, onChange, notify }: BlockEditorOptions
     setSelected,
     selectedBlock: selected != null ? (blocks[selected] ?? null) : null,
     insertBlock,
+    insertBlocks,
+    duplicateBlock,
     updateBlock,
     moveBlock,
     reorder,

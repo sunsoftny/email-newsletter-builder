@@ -11,4 +11,5 @@ export { InsertProvider, useInsert, useInsertable, useInsertRegister, type Inser
 export { NewsletterEditor, type NewsletterEditorProps } from "./editor/newsletter-editor";
 export { Palette, Variables } from "./editor/palette";
 export { BlockSettings, Field, type BlockSettingsProps, type UploadImage } from "./editor/settings";
+export { MAX_SECTION_NAME, SavedSections, SaveSection, type SavedSection } from "./editor/sections";
 export { useBlockEditor, type BlockEditor, type BlockEditorOptions, type Notify } from "./editor/use-block-editor";
