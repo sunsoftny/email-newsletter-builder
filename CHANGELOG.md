@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.6.0
+
+- **Four new blocks.** `list` (bulleted or numbered, up to 20 items with inline formatting), `quote` (italic text with a rule on the left and an optional "— who said it"), `video` (a thumbnail that links to the video, with "Watch the video" under it; YouTube links bring their own thumbnail, see `youtubeThumbnail`) and `menu` (a row of up to 8 text links, such as a header menu). All four take a box (`background` and `padding`) and have plain-text versions. Email can't play video, which is why the video block links out, as every email builder does.
+- **Text alignment.** Headings and text take `align`: `left` (the default, stored as no field), `center` or `right`.
+- **Duplicate a block.** A Duplicate button on the selected block, and Ctrl/Cmd + D. The footer can't be duplicated. `useBlockEditor` has `duplicateBlock(i)` and `insertBlocks(blocks)`.
+- **Saved sections.** `savedSections`, `onSaveSection` and `onDeleteSection` on `NewsletterEditor`: "Save as section" on the selected block, and a Saved sections list to insert from. The host stores them. `SavedSections` and `SaveSection` are exported for your own layout.
+- List items in the settings panel can be reordered with up and down buttons.
+
+Stored blocks from 2.5 render exactly as before (the earlier cases in `fixtures/render.json` are unchanged).
+
 ## 2.5.0
 
 - **Block background and padding.** Headings, text, images, buttons, two columns and social links take an optional `background` and `padding` (0 to 48 px, 16 by default with a background), which put the block in a box with rounded corners. Backgrounds must be light (the same rule as button text colour), so the email's dark text stays readable. Images and columns in a box fit the width inside its padding, for Outlook too, so two columns still sit side by side. The editor has a Box section: five light swatches, a hex field that refuses dark colours, a padding slider and "No background". Blocks without these fields render exactly as before.

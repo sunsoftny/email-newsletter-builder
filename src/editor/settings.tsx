@@ -3,7 +3,7 @@
 // Settings for the selected block.
 import { cloneElement, isValidElement, useEffect, useId, useState, type ReactElement, type ReactNode } from "react";
 
-import { Bold, Italic, Link, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bold, Italic, Link, Plus, X } from "lucide-react";
 
 import {
   BOX_COLORS,
@@ -11,14 +11,23 @@ import {
   BUTTON_COLORS,
   isLightColor,
   isHttpUrl,
+  MAX_LIST_ITEMS,
+  MAX_MENU_LINKS,
   MAX_SOCIAL_LINKS,
   SOCIAL_LABELS,
   SOCIAL_NETWORKS,
   type Block,
   type Box,
+  type HeadingBlock,
   type ImageBlock,
+  type ListBlock,
+  type MenuBlock,
   type SocialBlock,
   type SocialNetwork,
+  type TextAlign,
+  type TextBlock,
+  type VideoBlock,
+  youtubeThumbnail,
 } from "../blocks";
 import type { FormatKind } from "./format";
 import { useInsert, useInsertable } from "./insert";
@@ -226,6 +235,155 @@ function SocialSettings({ block, onChange }: { block: SocialBlock; onChange: Cha
   );
 }
 
+/** Left is the default, so it is stored as no alignment. */
+function AlignSetting({ block, onChange }: { block: HeadingBlock | TextBlock; onChange: Change }) {
+  return (
+    <Segmented<TextAlign>
+      label="Alignment"
+      value={block.align ?? "left"}
+      options={[["left", "Left"], ["center", "Center"], ["right", "Right"]]}
+      onChange={(align) => {
+        const { align: _a, ...rest } = block;
+        onChange(align === "left" ? rest : { ...rest, align });
+      }}
+    />
+  );
+}
+
+/** One list item: formatted text, with move and remove buttons. */
+function ListItem({ index, value, count, onChange, onMove, onRemove }: {
+  index: number;
+  value: string;
+  count: number;
+  onChange: (v: string) => void;
+  onMove: (by: -1 | 1) => void;
+  onRemove: () => void;
+}) {
+  const insertable = useInsertable(onChange, { format: true });
+  return (
+    <div className="enb-item-row">
+      <input aria-label={`Item ${index + 1}`} value={value} onChange={(e) => onChange(e.target.value)} {...insertable} className="enb-input" />
+      <button type="button" aria-label={`Move item ${index + 1} up`} disabled={index === 0} onClick={() => onMove(-1)} className="enb-icon-button">
+        <ArrowUp aria-hidden />
+      </button>
+      <button type="button" aria-label={`Move item ${index + 1} down`} disabled={index === count - 1} onClick={() => onMove(1)} className="enb-icon-button">
+        <ArrowDown aria-hidden />
+      </button>
+      {count > 1 && (
+        <button type="button" aria-label={`Remove item ${index + 1}`} onClick={onRemove} className="enb-icon-button">
+          <X aria-hidden />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ListSettings({ block, onChange }: { block: ListBlock; onChange: Change }) {
+  const set = (items: string[], merge?: string) => onChange({ ...block, items }, merge);
+  return (
+    <>
+      <FormatBar />
+      <fieldset className="enb-fieldset">
+        <legend className="enb-legend">Items</legend>
+        {block.items.map((item, i) => (
+          <ListItem
+            key={i}
+            index={i}
+            value={item}
+            count={block.items.length}
+            onChange={(v) => set(block.items.map((x, j) => (j === i ? v : x)), `s-item${i}`)}
+            onMove={(by) => {
+              const next = [...block.items];
+              [next[i], next[i + by]] = [next[i + by], next[i]];
+              set(next);
+            }}
+            onRemove={() => set(block.items.filter((_, j) => j !== i))}
+          />
+        ))}
+        {block.items.some((item) => !item.trim()) && <p className="enb-error">Fill in or remove the empty items.</p>}
+        <button type="button" disabled={block.items.length >= MAX_LIST_ITEMS} onClick={() => set([...block.items, "New item"])} className="enb-text-button">
+          <Plus aria-hidden /> Add item
+        </button>
+      </fieldset>
+      <Segmented label="Style" value={block.style ?? "bullet"} options={[["bullet", "Bullets"], ["number", "Numbers"]]} onChange={(style) => onChange({ ...block, style })} />
+    </>
+  );
+}
+
+function VideoSettings({ block, onChange }: { block: VideoBlock; onChange: Change }) {
+  const youtube = youtubeThumbnail(block.url);
+  const thumb = block.thumbnail ?? "";
+  const badThumb = Boolean(thumb) && !isHttpUrl(thumb);
+  const needThumb = !thumb && !youtube;
+  return (
+    <>
+      <UrlSetting label="Video link" value={block.url} onChange={(url) => onChange({ ...block, url }, "s-video-url")} />
+      <Field
+        label="Thumbnail URL"
+        help={youtube ? "Optional: the YouTube thumbnail is used when this is empty." : "The image people click. Paste a YouTube link above to use its thumbnail."}
+        error={badThumb ? "Enter a link starting with https://" : needThumb && block.url ? "Add a thumbnail, or use a YouTube link." : null}
+      >
+        <input
+          type="url"
+          value={thumb}
+          placeholder="https://"
+          onChange={(e) => {
+            const { thumbnail: _t, ...rest } = block;
+            onChange(e.target.value ? { ...rest, thumbnail: e.target.value } : rest, "s-video-thumb");
+          }}
+          className="enb-input enb-mono"
+        />
+      </Field>
+      <TextSetting label="Alt text" value={block.alt ?? ""} onChange={(alt) => onChange({ ...block, alt }, "s-video-alt")} help="Describes the video for screen readers. Defaults to “Play the video”." />
+      <p className="enb-note">Email can't play video, so the thumbnail links to it with “Watch the video” underneath.</p>
+    </>
+  );
+}
+
+function MenuSettings({ block, onChange }: { block: MenuBlock; onChange: Change }) {
+  const setLink = (i: number, patch: Partial<MenuBlock["links"][number]>, merge?: string) =>
+    onChange({ ...block, links: block.links.map((l, j) => (j === i ? { ...l, ...patch } : l)) }, merge);
+  return (
+    <>
+      <fieldset className="enb-fieldset">
+        <legend className="enb-legend">Links</legend>
+        {block.links.map((l, i) => (
+          <div key={i} className="enb-menu-row">
+            <input aria-label={`Link ${i + 1} label`} value={l.label} maxLength={40} onChange={(e) => setLink(i, { label: e.target.value }, `s-menu-l${i}`)} className="enb-input" />
+            <input
+              type="url"
+              aria-label={`Link ${i + 1} URL`}
+              aria-invalid={!isHttpUrl(l.url) || undefined}
+              value={l.url}
+              placeholder="https://"
+              onChange={(e) => setLink(i, { url: e.target.value }, `s-menu-u${i}`)}
+              className="enb-input enb-mono"
+            />
+            {block.links.length > 1 ? (
+              <button type="button" aria-label={`Remove link ${i + 1}`} onClick={() => onChange({ ...block, links: block.links.filter((_, j) => j !== i) })} className="enb-icon-button">
+                <X aria-hidden />
+              </button>
+            ) : (
+              <span />
+            )}
+          </div>
+        ))}
+        {block.links.some((l) => !l.label.trim()) && <p className="enb-error">Give each link a label.</p>}
+        {block.links.some((l) => !isHttpUrl(l.url)) && <p className="enb-error">Enter each link starting with https://</p>}
+        <button
+          type="button"
+          disabled={block.links.length >= MAX_MENU_LINKS}
+          onClick={() => onChange({ ...block, links: [...block.links, { label: "Link", url: "https://" }] })}
+          className="enb-text-button"
+        >
+          <Plus aria-hidden /> Add link
+        </button>
+      </fieldset>
+      <Segmented label="Alignment" value={block.align ?? "center"} options={[["left", "Left"], ["center", "Center"]]} onChange={(align) => onChange({ ...block, align })} />
+    </>
+  );
+}
+
 export type BlockSettingsProps = {
   block: Block;
   onChange: Change;
@@ -322,6 +480,7 @@ function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: Bl
         <>
           <TextSetting label="Text" multiline value={block.text} onChange={(text) => onChange({ ...block, text }, "s-text")} />
           <Segmented label="Size" value={block.level ?? 1} options={[[1, "Large"], [2, "Small"]]} onChange={(level) => onChange({ ...block, level })} />
+          <AlignSetting block={block} onChange={onChange} />
         </>
       );
     case "text":
@@ -329,8 +488,31 @@ function settingsFor({ block, onChange, onUploadImage, onError, uploadHelp }: Bl
         <>
           <FormatBar />
           <TextSetting label="Text" multiline format value={block.text} onChange={(text) => onChange({ ...block, text }, "s-text")} />
+          <AlignSetting block={block} onChange={onChange} />
         </>
       );
+    case "quote":
+      return (
+        <>
+          <FormatBar />
+          <TextSetting label="Quote" multiline format value={block.text} onChange={(text) => onChange({ ...block, text }, "s-text")} />
+          <TextSetting
+            label="Who said it"
+            value={block.cite ?? ""}
+            onChange={(cite) => {
+              const { cite: _c, ...rest } = block;
+              onChange(cite ? { ...rest, cite } : rest, "s-cite");
+            }}
+            help="Optional. Shown under the quote."
+          />
+        </>
+      );
+    case "list":
+      return <ListSettings block={block} onChange={onChange} />;
+    case "video":
+      return <VideoSettings block={block} onChange={onChange} />;
+    case "menu":
+      return <MenuSettings block={block} onChange={onChange} />;
     case "image":
       return <ImageSettings block={block} onChange={onChange} onUploadImage={onUploadImage} onError={onError} uploadHelp={uploadHelp} />;
     case "button":

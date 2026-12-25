@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { NewsletterEditor, type Block } from "../src";
@@ -251,6 +251,157 @@ describe("NewsletterEditor", () => {
     expect(within(settings).getByRole("button", { name: "Add link" })).toBeDisabled();
     for (let i = 8; i > 1; i--) await user.click(within(settings).getByRole("button", { name: `Remove link ${i}` }));
     expect(within(settings).queryByRole("button", { name: "Remove link 1" })).not.toBeInTheDocument();
+  });
+
+  it("aligns headings and text, storing left as no alignment", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("group", { name: "Text block" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    await user.click(within(settings).getByRole("radio", { name: "Center" }));
+    expect(last()[1]).toEqual({ type: "text", text: "Hi {{first_name}}", align: "center" });
+    expect(screen.getByRole("textbox", { name: "Text 2" })).toHaveStyle({ textAlign: "center" });
+    await user.click(within(settings).getByRole("radio", { name: "Left" }));
+    expect(last()[1]).toEqual({ type: "text", text: "Hi {{first_name}}" });
+    await user.click(screen.getByRole("group", { name: "Heading block" }));
+    await user.click(within(settings).getByRole("radio", { name: "Right" }));
+    expect(last()[0]).toMatchObject({ align: "right" });
+  });
+
+  it("edits a quote and who said it", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("button", { name: "Quote" }));
+    const quote = () => last().find((b) => b.type === "quote") as Extract<Block, { type: "quote" }>;
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    const cite = within(settings).getByRole("textbox", { name: "Who said it" });
+    await user.clear(cite);
+    expect(quote()).not.toHaveProperty("cite");
+    await user.type(cite, "Ada");
+    expect(quote().cite).toBe("Ada");
+    expect(screen.getByRole("group", { name: "Quote block, selected" })).toHaveTextContent("— Ada");
+  });
+
+  it("edits list items: type, add, move, remove, numbered", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("button", { name: "List" }));
+    const list = () => last().find((b) => b.type === "list") as Extract<Block, { type: "list" }>;
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    const first = within(settings).getByRole("textbox", { name: "Item 1" });
+    await user.clear(first);
+    await user.type(first, "Fast");
+    expect(list().items).toEqual(["Fast", "Second point", "Third point"]);
+    await user.click(within(settings).getByRole("button", { name: "Move item 1 down" }));
+    expect(list().items).toEqual(["Second point", "Fast", "Third point"]);
+    await user.click(within(settings).getByRole("button", { name: "Remove item 3" }));
+    await user.click(within(settings).getByRole("button", { name: "Add item" }));
+    expect(list().items).toEqual(["Second point", "Fast", "New item"]);
+    await user.click(within(settings).getByRole("radio", { name: "Numbers" }));
+    expect(list().style).toBe("number");
+    // The items are editable on the canvas too.
+    expect(screen.getByRole("textbox", { name: /List \d+ item 2/ })).toHaveValue("Fast");
+  });
+
+  it("stops at 20 list items", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "List" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    for (let i = 3; i < 20; i++) await user.click(within(settings).getByRole("button", { name: "Add item" }));
+    expect(within(settings).getByRole("button", { name: "Add item" })).toBeDisabled();
+  });
+
+  it("uses a YouTube link's thumbnail, and asks for one otherwise", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("button", { name: "Video" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    const url = within(settings).getByRole("textbox", { name: "Video link" });
+    await user.clear(url);
+    await user.type(url, "https://vimeo.com/1");
+    expect(within(settings).getByText("Add a thumbnail, or use a YouTube link.")).toBeInTheDocument();
+    await user.clear(url);
+    await user.type(url, "https://youtu.be/dQw4w9WgXcQ");
+    expect(within(settings).queryByText("Add a thumbnail, or use a YouTube link.")).not.toBeInTheDocument();
+    const canvas = screen.getByRole("group", { name: "Video block, selected" });
+    expect(within(canvas).getByRole("img", { name: "Play the video" })).toHaveAttribute("src", "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+    const thumb = within(settings).getByRole("textbox", { name: "Thumbnail URL" });
+    await user.type(thumb, "https://a.io/t.jpg");
+    expect(last().find((b) => b.type === "video")).toMatchObject({ thumbnail: "https://a.io/t.jpg" });
+    await user.clear(thumb);
+    expect(last().find((b) => b.type === "video")).not.toHaveProperty("thumbnail");
+  });
+
+  it("edits menu links", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    const menu = () => last().find((b) => b.type === "menu") as Extract<Block, { type: "menu" }>;
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    const label = within(settings).getByRole("textbox", { name: "Link 1 label" });
+    await user.clear(label);
+    expect(within(settings).getByText("Give each link a label.")).toBeInTheDocument();
+    await user.type(label, "Store");
+    const url = within(settings).getByRole("textbox", { name: "Link 1 URL" });
+    await user.clear(url);
+    await user.type(url, "https://a.io/store");
+    expect(menu().links[0]).toEqual({ label: "Store", url: "https://a.io/store" });
+    await user.click(within(settings).getByRole("button", { name: "Remove link 3" }));
+    expect(screen.getByRole("group", { name: "Menu block, selected" })).toHaveTextContent("Store | Blog");
+  });
+
+  it("duplicates a block with the button and with Ctrl or Cmd + D, but not the footer", async () => {
+    const { user, last } = setup();
+    await user.click(screen.getByRole("group", { name: "Heading block" }));
+    await user.click(screen.getByRole("button", { name: "Duplicate block" }));
+    expect(last().map((b) => b.type)).toEqual(["heading", "heading", "text", "footer"]);
+    const copy1 = screen.getByRole("group", { name: "Heading block, selected" });
+    expect(copy1).toHaveAttribute("data-block-index", "1");
+    // The focus moves to the copy (a frame later), so the shortcut works straight away.
+    await waitFor(() => expect(copy1).toHaveFocus());
+    await user.keyboard("{Control>}d{/Control}");
+    expect(last().map((b) => b.type)).toEqual(["heading", "heading", "heading", "text", "footer"]);
+    // A copy, not the same object: editing it leaves the original alone.
+    const copy = screen.getAllByRole("textbox", { name: /^Heading \d$/ })[2];
+    await user.type(copy, "!");
+    expect(last()[0]).toEqual({ type: "heading", text: "December", level: 1 });
+    await user.click(screen.getByRole("group", { name: "Footer block" }));
+    expect(screen.queryByRole("button", { name: "Duplicate block" })).not.toBeInTheDocument();
+  });
+
+  it("saves, inserts and deletes saved sections", async () => {
+    const onSaveSection = vi.fn();
+    const onDeleteSection = vi.fn();
+    const section = { id: "sec_1", name: "Sign-off", blocks: [{ type: "text", text: "Cheers" }, { type: "footer" }] as Block[] };
+    const { user, last } = setup({ savedSections: [section], onSaveSection, onDeleteSection });
+    await user.click(screen.getByRole("group", { name: "Heading block" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    await user.click(within(settings).getByRole("button", { name: "Save as section" }));
+    await user.type(within(settings).getByRole("textbox", { name: "Section name" }), "  Title  {Enter}");
+    expect(onSaveSection).toHaveBeenCalledWith("Title", [{ type: "heading", text: "December", level: 1 }]);
+    expect(within(settings).getByRole("button", { name: "Save as section" })).toBeInTheDocument();
+    // Inserted after the selection; its footer is skipped.
+    await user.click(screen.getByRole("button", { name: "Sign-off" }));
+    expect(last().map((b) => b.type)).toEqual(["heading", "text", "text", "footer"]);
+    expect(last()[1]).toEqual({ type: "text", text: "Cheers" });
+    await user.click(screen.getByRole("button", { name: "Delete section Sign-off" }));
+    expect(onDeleteSection).toHaveBeenCalledWith(section);
+  });
+
+  it("keeps the section name when saving fails", async () => {
+    const onSaveSection = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(undefined);
+    const { user } = setup({ savedSections: [], onSaveSection });
+    await user.click(screen.getByRole("group", { name: "Heading block" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    await user.click(within(settings).getByRole("button", { name: "Save as section" }));
+    await user.type(within(settings).getByRole("textbox", { name: "Section name" }), "Title{Enter}");
+    expect(within(settings).getByRole("textbox", { name: "Section name" })).toHaveValue("Title");
+    await user.click(within(settings).getByRole("button", { name: "Save" }));
+    expect(onSaveSection).toHaveBeenCalledTimes(2);
+    expect(within(settings).queryByRole("textbox", { name: "Section name" })).not.toBeInTheDocument();
+  });
+
+  it("shows no saved sections without the prop, and an empty note with an empty list", () => {
+    const { unmount } = render(<NewsletterEditor defaultValue={BLOCKS} />);
+    expect(screen.queryByText("Saved sections")).not.toBeInTheDocument();
+    unmount();
+    render(<NewsletterEditor defaultValue={BLOCKS} savedSections={[]} />);
+    expect(screen.getByText(/None yet/)).toBeInTheDocument();
   });
 
   it("uses the host's notify when given one", async () => {

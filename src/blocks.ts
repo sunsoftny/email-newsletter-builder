@@ -11,8 +11,10 @@
  * there is a background).
  */
 export type Box = { background?: string; padding?: number };
-export type HeadingBlock = { type: "heading"; text: string; level?: 1 | 2 } & Box;
-export type TextBlock = { type: "text"; text: string } & Box;
+/** Headings and text can be centred or right-aligned; left is the default. */
+export type TextAlign = "left" | "center" | "right";
+export type HeadingBlock = { type: "heading"; text: string; level?: 1 | 2; align?: TextAlign } & Box;
+export type TextBlock = { type: "text"; text: string; align?: TextAlign } & Box;
 /** `width` is 80 to 536 px (default 536, the full column); a narrower image is centred unless `align` is "left". */
 export type ImageBlock = { type: "image"; url: string; alt?: string; link?: string | null; width?: number; align?: "left" | "center" } & Box;
 export type ButtonBlock = {
@@ -40,6 +42,21 @@ export const SOCIAL_LABELS: Record<SocialNetwork, string> = {
 export const MAX_SOCIAL_LINKS = 8;
 export type SocialLink = { network: SocialNetwork; url: string };
 export type SocialBlock = { type: "social"; links: SocialLink[]; align?: "left" | "center" } & Box;
+/** A pull quote: `text` takes inline formatting; `cite` says who said it. */
+export type QuoteBlock = { type: "quote"; text: string; cite?: string } & Box;
+export const MAX_LIST_ITEMS = 20;
+/** A bulleted or numbered list; each item takes inline formatting. */
+export type ListBlock = { type: "list"; items: string[]; style?: "bullet" | "number" } & Box;
+/**
+ * A video: its thumbnail links to `url`, with "Watch the video" under it. Email
+ * can't play video, so this is what every email builder does. A YouTube link
+ * needs no `thumbnail`: its own is used.
+ */
+export type VideoBlock = { type: "video"; url: string; thumbnail?: string; alt?: string } & Box;
+export const MAX_MENU_LINKS = 8;
+export type MenuLink = { label: string; url: string };
+/** A row of links, such as a header menu. */
+export type MenuBlock = { type: "menu"; links: MenuLink[]; align?: "left" | "center" } & Box;
 export type DividerBlock = { type: "divider" };
 export type SpacerBlock = { type: "spacer"; height?: number };
 export type FooterBlock = { type: "footer"; text?: string; address?: string };
@@ -51,6 +68,10 @@ export type Block =
   | ButtonBlock
   | ColumnsBlock
   | SocialBlock
+  | QuoteBlock
+  | ListBlock
+  | VideoBlock
+  | MenuBlock
   | DividerBlock
   | SpacerBlock
   | FooterBlock;
@@ -61,19 +82,23 @@ export const MAX_BLOCKS = 60;
 
 /** Every block type, its fields, and whether each field is required. */
 export const BLOCK_FIELDS: Record<BlockType, Record<string, boolean>> = {
-  heading: { text: true, level: false },
-  text: { text: true },
+  heading: { text: true, level: false, align: false },
+  text: { text: true, align: false },
   image: { url: true, alt: false, link: false, width: false, align: false },
   button: { label: true, url: true, color: false, align: false, radius: false },
   columns: { columns: true },
   social: { links: true, align: false },
+  quote: { text: true, cite: false },
+  list: { items: true, style: false },
+  video: { url: true, thumbnail: false, alt: false },
+  menu: { links: true, align: false },
   divider: {},
   spacer: { height: false },
   footer: { text: false, address: false },
 };
 
 /** The block types that can sit in a box (background and padding). */
-export const BOXABLE: BlockType[] = ["heading", "text", "image", "button", "columns", "social"];
+export const BOXABLE: BlockType[] = ["heading", "text", "image", "button", "columns", "social", "quote", "list", "video", "menu"];
 for (const type of BOXABLE) Object.assign(BLOCK_FIELDS[type], { background: false, padding: false });
 
 export const BLOCK_TYPES = Object.keys(BLOCK_FIELDS) as BlockType[];
@@ -101,13 +126,17 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   button: "Button",
   columns: "Two columns",
   social: "Social links",
+  quote: "Quote",
+  list: "List",
+  video: "Video",
+  menu: "Menu",
   divider: "Divider",
   spacer: "Spacer",
   footer: "Footer",
 };
 
 /** The blocks offered in the editor's palette, in order. */
-export const PALETTE: BlockType[] = ["heading", "text", "image", "button", "columns", "social", "divider", "spacer", "footer"];
+export const PALETTE: BlockType[] = ["heading", "text", "image", "button", "columns", "list", "quote", "video", "menu", "social", "divider", "spacer", "footer"];
 
 export const BUTTON_COLORS = [
   { value: "#2a64e0", name: "Blue" },
@@ -136,6 +165,22 @@ export function newBlock(type: BlockType): Block {
           { network: "facebook", url: "https://" },
           { network: "instagram", url: "https://" },
           { network: "linkedin", url: "https://" },
+        ],
+        align: "center",
+      };
+    case "quote":
+      return { type, text: "A short quote from a happy customer.", cite: "Their name, their company" };
+    case "list":
+      return { type, items: ["First point", "Second point", "Third point"], style: "bullet" };
+    case "video":
+      return { type, url: "https://" };
+    case "menu":
+      return {
+        type,
+        links: [
+          { label: "Shop", url: "https://" },
+          { label: "Blog", url: "https://" },
+          { label: "Help", url: "https://" },
         ],
         align: "center",
       };
@@ -171,6 +216,14 @@ const URL_RE = /^https?:\/\/[^\s<>"'{}]+$/;
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 export const isHttpUrl = (s: string | null | undefined) => Boolean(s && URL_RE.test(s));
+
+const YOUTUBE = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/;
+
+/** The thumbnail of a YouTube video link, or null for any other link. */
+export function youtubeThumbnail(url: string | null | undefined): string | null {
+  const m = YOUTUBE.exec(url ?? "");
+  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : null;
+}
 
 // -- validation ---------------------------------------------------------------
 
@@ -219,9 +272,32 @@ function checkSocialLinks(value: unknown) {
   return null;
 }
 
+function checkListItems(value: unknown) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_LIST_ITEMS) return `Must be 1 to ${MAX_LIST_ITEMS} items.`;
+  for (const [i, item] of value.entries()) {
+    const problem = checkText(item, 500);
+    if (problem) return `Item ${i + 1}: ${problem}`;
+  }
+  return null;
+}
+
+function checkMenuLinks(value: unknown) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_MENU_LINKS) return `Must be 1 to ${MAX_MENU_LINKS} links.`;
+  for (const [i, link] of value.entries()) {
+    const keys = typeof link === "object" && link !== null && !Array.isArray(link) ? Object.keys(link).sort() : null;
+    if (!keys || keys.length !== 2 || keys[0] !== "label" || keys[1] !== "url") return "Each link has exactly 'label' and 'url'.";
+    if (typeof link.label !== "string" || !link.label.trim() || length(link.label) > 40) return `Link ${i + 1}: label must be 1 to 40 characters.`;
+    const problem = checkUrl(link.url, false);
+    if (problem) return `Link ${i + 1}: ${problem}`;
+  }
+  return null;
+}
+
+const textAlign = (v: unknown) => (v === "left" || v === "center" || v === "right" ? null : "Must be left, center or right.");
+
 const CHECKS: Record<BlockType, Record<string, (v: unknown) => string | null>> = {
-  heading: { text: (v) => checkText(v, 200), level: (v) => (v === 1 || v === 2 ? null : "Must be 1 or 2.") },
-  text: { text: (v) => checkText(v, 5000) },
+  heading: { text: (v) => checkText(v, 200), level: (v) => (v === 1 || v === 2 ? null : "Must be 1 or 2."), align: textAlign },
+  text: { text: (v) => checkText(v, 5000), align: textAlign },
   image: {
     url: (v) => checkUrl(v, false),
     alt: (v) => checkText(v, 300),
@@ -238,6 +314,10 @@ const CHECKS: Record<BlockType, Record<string, (v: unknown) => string | null>> =
   },
   columns: { columns: checkColumns },
   social: { links: checkSocialLinks, align: (v) => (v === "left" || v === "center" ? null : "Must be left or center.") },
+  quote: { text: (v) => checkText(v, 2000), cite: (v) => checkText(v, 200) },
+  list: { items: checkListItems, style: (v) => (v === "bullet" || v === "number" ? null : "Must be bullet or number.") },
+  video: { url: (v) => checkUrl(v, false), thumbnail: (v) => checkUrl(v, false), alt: (v) => checkText(v, 300) },
+  menu: { links: checkMenuLinks, align: (v) => (v === "left" || v === "center" ? null : "Must be left or center.") },
   divider: {},
   spacer: { height: (v) => (isInt(v) && v >= 4 && v <= 120 ? null : "Must be a whole number from 4 to 120.") },
   footer: { text: (v) => checkText(v, 1000), address: (v) => checkText(v, 300) },
@@ -270,6 +350,9 @@ export function validateBlocks(value: unknown): BlockError | null {
       const message = CHECKS[type as BlockType][field]((block as Record<string, unknown>)[field]);
       if (message) return { index, field, message };
     }
+    if (type === "video" && !Object.hasOwn(block, "thumbnail") && !youtubeThumbnail((block as VideoBlock).url)) {
+      return { index, field: "thumbnail", message: "Required unless the url is a YouTube video link." };
+    }
   }
   return null;
 }
@@ -284,6 +367,14 @@ export function blockProblem(b: Block): string | null {
   if (b.type === "button" && !isHttpUrl(b.url)) return "add a link starting with https://";
   if (b.type === "button" && b.color && !HEX_RE.test(b.color)) return "the colour must be like #2a64e0";
   if (b.type === "social" && b.links.length === 0) return "add at least one link";
+  if (b.type === "video" && !isHttpUrl(b.url)) return "add the video's link, starting with https://";
+  if (b.type === "video" && !b.thumbnail && !youtubeThumbnail(b.url)) return "add a thumbnail image (YouTube links have their own)";
+  if (b.type === "video" && b.thumbnail && !isHttpUrl(b.thumbnail)) return "the thumbnail must start with https://";
+  if (b.type === "menu") {
+    const bad = b.links.find((l) => !l.label.trim() || !isHttpUrl(l.url));
+    if (bad) return bad.label.trim() ? `add a link starting with https:// for ${bad.label}` : "every link needs a label";
+  }
+  if (b.type === "list" && b.items.some((item) => !item.trim())) return "fill in or remove the empty list item";
   if (b.type === "social") {
     const bad = b.links.find((l) => !isHttpUrl(l.url));
     if (bad) return `add a link starting with https:// for ${SOCIAL_LABELS[bad.network]}`;

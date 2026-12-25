@@ -1,13 +1,17 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { BLOCK_FIELDS, BLOCK_LABELS, blockProblem, fillSample, MAX_BLOCKS, newBlock, PALETTE, STARTER, validateBlocks } from "../src/server";
+import { BLOCK_FIELDS, BLOCK_LABELS, blockProblem, fillSample, MAX_BLOCKS, newBlock, PALETTE, STARTER, validateBlocks, youtubeThumbnail } from "../src/server";
 
 const error = (value: unknown) => validateBlocks(value);
 
 describe("validateBlocks", () => {
   it("applies the rules, naming the block and field", () => {
-    expect(error([{ type: "video" }])).toEqual({ index: 0, field: "type", message: "Must be one of: heading, text, image, button, columns, social, divider, spacer, footer." });
+    expect(error([{ type: "carousel" }])).toEqual({
+      index: 0,
+      field: "type",
+      message: "Must be one of: heading, text, image, button, columns, social, quote, list, video, menu, divider, spacer, footer.",
+    });
     expect(error([{ type: "text", text: "x", font: "Comic" }])).toMatchObject({ index: 0, field: "font", message: "Unknown field for this block type." });
     expect(error([{ type: "image", url: "javascript:alert(1)" }])).toMatchObject({ field: "url", message: "Must be an http(s) URL." });
     expect(error([{ type: "image", url: "https://a.io/{{x}}" }])).toMatchObject({ field: "url" });
@@ -69,7 +73,46 @@ describe("validateBlocks", () => {
       if (b.type === "image") b.url = "https://a.io/x.png";
       if (b.type === "button") b.url = "https://a.io";
       if (b.type === "social") b.links = b.links.map((l) => ({ ...l, url: "https://a.io" }));
+      if (b.type === "menu") b.links = b.links.map((l) => ({ ...l, url: "https://a.io" }));
+      if (b.type === "video") b.url = "https://youtu.be/dQw4w9WgXcQ";
       expect(validateBlocks([b]), type).toBeNull();
+      expect(blockProblem(b), type).toBeNull();
+    }
+  });
+
+  it("checks the new blocks like the server does", () => {
+    expect(error([{ type: "text", text: "x", align: "justify" }])).toMatchObject({ field: "align", message: "Must be left, center or right." });
+    expect(error([{ type: "heading", text: "x", align: "right" }])).toBeNull();
+    expect(error([{ type: "quote" }])).toMatchObject({ field: "text", message: "This field is required." });
+    expect(error([{ type: "quote", text: "x", cite: "y".repeat(201) }])).toMatchObject({ field: "cite", message: "At most 200 characters." });
+    expect(error([{ type: "list", items: [] }])).toMatchObject({ field: "items", message: "Must be 1 to 20 items." });
+    expect(error([{ type: "list", items: ["a", 5] }])).toMatchObject({ message: "Item 2: Must be a string." });
+    expect(error([{ type: "list", items: ["a"], style: "roman" }])).toMatchObject({ field: "style", message: "Must be bullet or number." });
+    expect(error([{ type: "video", url: "https://vimeo.com/1" }])).toMatchObject({
+      field: "thumbnail",
+      message: "Required unless the url is a YouTube video link.",
+    });
+    expect(error([{ type: "video", url: "https://vimeo.com/1", thumbnail: "https://a.io/t.jpg" }])).toBeNull();
+    expect(error([{ type: "video", url: "https://youtu.be/x", thumbnail: "javascript:x" }])).toMatchObject({ field: "thumbnail" });
+    expect(error([{ type: "menu", links: [] }])).toMatchObject({ message: "Must be 1 to 8 links." });
+    expect(error([{ type: "menu", links: [{ label: " ", url: "https://a.io" }] }])).toMatchObject({ message: "Link 1: label must be 1 to 40 characters." });
+    expect(error([{ type: "menu", links: [{ label: "A" }] }])).toMatchObject({ message: "Each link has exactly 'label' and 'url'." });
+    expect(error([{ type: "quote", text: "x", background: "#fdf6e3", padding: 8 }])).toBeNull();
+  });
+
+  it("finds YouTube thumbnails like the server does", () => {
+    const thumb = "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg";
+    for (const url of [
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://youtube.com/watch?feature=x&v=dQw4w9WgXcQ",
+      "https://youtu.be/dQw4w9WgXcQ?t=3",
+      "https://m.youtube.com/shorts/dQw4w9WgXcQ",
+      "https://www.youtube.com/embed/dQw4w9WgXcQ",
+    ]) {
+      expect(youtubeThumbnail(url), url).toBe(thumb);
+    }
+    for (const url of ["https://vimeo.com/1", "https://youtu.be/short", "https://evil.com/youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQxyz"]) {
+      expect(youtubeThumbnail(url), url).toBeNull();
     }
     expect(validateBlocks(STARTER.map((b) => (b.type === "button" ? { ...b, url: "https://a.io" } : b)))).toBeNull();
   });

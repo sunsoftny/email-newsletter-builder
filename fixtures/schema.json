@@ -4,11 +4,13 @@
     "heading": {
       "text": true,
       "level": false,
+      "align": false,
       "background": false,
       "padding": false
     },
     "text": {
       "text": true,
+      "align": false,
       "background": false,
       "padding": false
     },
@@ -36,6 +38,31 @@
       "padding": false
     },
     "social": {
+      "links": true,
+      "align": false,
+      "background": false,
+      "padding": false
+    },
+    "quote": {
+      "text": true,
+      "cite": false,
+      "background": false,
+      "padding": false
+    },
+    "list": {
+      "items": true,
+      "style": false,
+      "background": false,
+      "padding": false
+    },
+    "video": {
+      "url": true,
+      "thumbnail": false,
+      "alt": false,
+      "background": false,
+      "padding": false
+    },
+    "menu": {
       "links": true,
       "align": false,
       "background": false,
