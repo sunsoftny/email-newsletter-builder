@@ -39,7 +39,7 @@ export function SavedSections({ sections, onInsert, onDelete }: {
   );
 }
 
-/** Saves the given blocks as a named section. */
+/** Saves the given blocks as a named section. If onSave throws, the form stays open to try again. */
 export function SaveSection({ blocks, onSave }: { blocks: Block[]; onSave: (name: string, blocks: Block[]) => void | Promise<void> }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -59,6 +59,8 @@ export function SaveSection({ blocks, onSave }: { blocks: Block[]; onSave: (name
       await onSave(trimmed, blocks);
       setOpen(false);
       setName("");
+    } catch {
+      // The host reports the error; the name stays so it can be saved again.
     } finally {
       setSaving(false);
     }

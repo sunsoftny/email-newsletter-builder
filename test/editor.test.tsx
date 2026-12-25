@@ -383,6 +383,19 @@ describe("NewsletterEditor", () => {
     expect(onDeleteSection).toHaveBeenCalledWith(section);
   });
 
+  it("keeps the section name when saving fails", async () => {
+    const onSaveSection = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(undefined);
+    const { user } = setup({ savedSections: [], onSaveSection });
+    await user.click(screen.getByRole("group", { name: "Heading block" }));
+    const settings = screen.getByRole("complementary", { name: "Settings" });
+    await user.click(within(settings).getByRole("button", { name: "Save as section" }));
+    await user.type(within(settings).getByRole("textbox", { name: "Section name" }), "Title{Enter}");
+    expect(within(settings).getByRole("textbox", { name: "Section name" })).toHaveValue("Title");
+    await user.click(within(settings).getByRole("button", { name: "Save" }));
+    expect(onSaveSection).toHaveBeenCalledTimes(2);
+    expect(within(settings).queryByRole("textbox", { name: "Section name" })).not.toBeInTheDocument();
+  });
+
   it("shows no saved sections without the prop, and an empty note with an empty list", () => {
     const { unmount } = render(<NewsletterEditor defaultValue={BLOCKS} />);
     expect(screen.queryByText("Saved sections")).not.toBeInTheDocument();
